@@ -315,8 +315,12 @@ gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.7);
     { id: 8, date: "2027.01.02", tag: "建站", text: "今天把链接和二维码发出去了。如果你也想有一个不被算法打扰的角落，真的可以试试——从一句话开始就够了。🌱" }
   ],
 
-  /* 照片墙：丧彪的园区日常 */
+  /* 照片墙：天色与丧彪的园区日常 */
   photos: [
+    { src: "assets/album-meteor.jpg", title: "暮色里划过一颗流星", date: "2026.12.26", tag: "星空" },
+    { src: "assets/album-pylon.jpg", title: "阴云与山脊上的铁塔", date: "2026.12.26", tag: "旷野" },
+    { src: "assets/album-turbines.jpg", title: "橘色天幕下的风车", date: "2026.12.26", tag: "黄昏" },
+    { src: "assets/album-crescent.png", title: "云缝里漏出一弯月牙", date: "2026.12.26", tag: "夜色" },
     { src: "assets/sangbiao-4.jpg", title: "午后暖地砖", date: "2027.01.02", tag: "丧彪" },
     { src: "assets/sangbiao-2.jpg", title: "玻璃护栏旁的地盘", date: "2027.01.02", tag: "丧彪" },
     { src: "assets/sangbiao-3.jpg", title: "别碰肚皮，警告一次", date: "2027.01.02", tag: "丧彪" },
