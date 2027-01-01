@@ -103,9 +103,9 @@
     wheel.className = "radial-wheel";
     DATA.nav.forEach((n, i) => {
       const angle = (-90 + i * (360 / DATA.nav.length)) * Math.PI / 180;
-      const r = 128;
-      const x = 160 + Math.cos(angle) * r;
-      const y = 160 + Math.sin(angle) * r;
+      const r = 116;
+      const x = 150 + Math.cos(angle) * r;
+      const y = 150 + Math.sin(angle) * r;
       const a = document.createElement("a");
       a.className = "radial-item";
       a.href = n.href;

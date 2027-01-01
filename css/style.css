@@ -285,7 +285,7 @@ html.dark .navbar {
 .radial-overlay.open { display: flex; animation: fade-in .25s ease; }
 .radial-wheel {
   position: relative;
-  width: 320px; height: 320px;
+  width: 300px; height: 300px;
   animation: wheel-in .4s cubic-bezier(.2, .9, .2, 1.2);
 }
 @keyframes wheel-in { from { transform: scale(.5) rotate(-35deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
@@ -1117,7 +1117,7 @@ html.dark .pet-body { background: linear-gradient(135deg, rgba(51,65,85,.8), rgb
   .post-grid, .moment-list, .friend-grid, .about-grid, .article-nav { grid-template-columns: 1fr; }
   .masonry { columns: 1; }
   .article-cover { height: 180px; }
-  .radial-wheel { width: 290px; height: 290px; }
+  .radial-wheel { width: 300px; height: 300px; }
   .pet-widget { right: 12px; bottom: 12px; }
   .back-top { right: 14px; bottom: 84px; }
   .grid-12 { gap: 16px; }
