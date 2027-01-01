@@ -1,0 +1,485 @@
+/* ============================================================
+ * 全站公共外壳与交互：壁纸轮播 / 导航 / 昼夜主题 / 搜索 / 音乐 / 桌宠 / 弹幕
+ * ============================================================ */
+(function () {
+  const DATA = window.BLOG_DATA;
+  const CFG = DATA.config;
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const esc = (s) => window.Markdown.escapeHtml(s);
+
+  const store = {
+    get(key, fallback) {
+      try { return JSON.parse(localStorage.getItem("xhblog_" + key)) ?? fallback; }
+      catch { return fallback; }
+    },
+    set(key, val) {
+      try { localStorage.setItem("xhblog_" + key, JSON.stringify(val)); } catch {}
+    }
+  };
+
+  /* ---------------- Toast ---------------- */
+  function toast(msg) {
+    let box = $("#toast-container");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "toast-container";
+      document.body.appendChild(box);
+    }
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .3s"; }, 2200);
+    setTimeout(() => el.remove(), 2600);
+  }
+
+  async function copyText(text, label = "内容") {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast("✨ " + label + "已复制到剪贴板");
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      toast("✨ " + label + "已复制到剪贴板");
+    }
+  }
+
+  /* ---------------- 外壳 ---------------- */
+  function buildShell() {
+    // 背景与装饰层
+    const bg = document.createElement("div");
+    bg.id = "bg-layer";
+    bg.innerHTML = `<div id="bg-tint"></div>`;
+    document.body.prepend(bg);
+
+    const petals = document.createElement("div");
+    petals.id = "petal-layer";
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement("i");
+      p.className = "petal";
+      const size = 6 + Math.random() * 9;
+      p.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size * 1.3}px;animation-duration:${9 + Math.random() * 9}s;animation-delay:${-Math.random() * 16}s;opacity:${0.3 + Math.random() * 0.4};`;
+      petals.appendChild(p);
+    }
+    document.body.prepend(petals);
+
+    const danmaku = document.createElement("div");
+    danmaku.id = "danmaku-layer";
+    document.body.prepend(danmaku);
+
+    // 顶栏
+    const nav = document.createElement("header");
+    nav.className = "navbar";
+    const current = location.pathname.split("/").pop() || "index.html";
+    nav.innerHTML = `
+      <div class="nav-inner">
+        <a class="brand" href="index.html">${esc(CFG.navTitle)}<span class="sep">${esc(CFG.navSuffix)}</span>${esc(CFG.navAfter)}</a>
+        <nav class="nav-links">
+          ${DATA.nav.map((n) => `<a class="nav-link ${n.href === current ? "active" : ""}" href="${n.href}">${esc(n.name)}</a>`).join("")}
+        </nav>
+        <div class="nav-actions">
+          <button class="kbd-hint" type="button" id="nav-search" title="搜索文章 (Ctrl+K)">🔍 搜索 <kbd>Ctrl K</kbd></button>
+          <button class="icon-btn" type="button" id="nav-theme" title="切换昼夜模式">🌙</button>
+        </div>
+      </div>`;
+    document.body.prepend(nav);
+
+    // 移动端可拖拽触发球 + 圆盘菜单
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "mobile-trigger";
+    trigger.setAttribute("aria-label", "打开导航菜单");
+    trigger.innerHTML = "<span></span><span></span><span></span>";
+    document.body.appendChild(trigger);
+
+    const overlay = document.createElement("div");
+    overlay.className = "radial-overlay";
+    const wheel = document.createElement("div");
+    wheel.className = "radial-wheel";
+    DATA.nav.forEach((n, i) => {
+      const angle = (-90 + i * (360 / DATA.nav.length)) * Math.PI / 180;
+      const r = 128;
+      const x = 160 + Math.cos(angle) * r;
+      const y = 160 + Math.sin(angle) * r;
+      const a = document.createElement("a");
+      a.className = "radial-item";
+      a.href = n.href;
+      a.textContent = n.name;
+      a.style.left = x + "px";
+      a.style.top = y + "px";
+      wheel.appendChild(a);
+    });
+    wheel.innerHTML += `<button type="button" class="radial-core" aria-label="关闭菜单">✕</button>`;
+    overlay.appendChild(wheel);
+    document.body.appendChild(overlay);
+
+    // 桌宠煤球
+    const pet = document.createElement("div");
+    pet.className = "pet-widget";
+    pet.id = "pet-widget";
+    const savedPos = store.get("petPos", null);
+    if (savedPos) {
+      pet.style.right = "auto";
+      pet.style.bottom = "auto";
+      pet.style.left = savedPos.left + "px";
+      pet.style.top = savedPos.top + "px";
+    }
+    pet.innerHTML = `<div class="pet-bubble" id="pet-bubble"></div><div class="pet-body" id="pet-body" title="点我一下喵~">🐱</div>`;
+    document.body.appendChild(pet);
+
+    // 回顶按钮
+    const backTop = document.createElement("button");
+    backTop.type = "button";
+    backTop.className = "back-top";
+    backTop.title = "回到顶部";
+    backTop.textContent = "↑";
+    document.body.appendChild(backTop);
+
+    // 搜索弹窗
+    const searchMask = document.createElement("div");
+    searchMask.className = "modal-mask";
+    searchMask.id = "search-modal";
+    searchMask.innerHTML = `
+      <div class="modal-box">
+        <input class="search-input" id="site-search-input" type="search" placeholder="搜索文章标题、摘要或说说…" autocomplete="off">
+        <div class="search-results" id="site-search-results"></div>
+      </div>`;
+    document.body.appendChild(searchMask);
+
+    // 灯箱弹窗
+    const lightbox = document.createElement("div");
+    lightbox.className = "modal-mask";
+    lightbox.id = "lightbox-modal";
+    lightbox.innerHTML = `<div class="modal-box lightbox-box" id="lightbox-content"></div>`;
+    document.body.appendChild(lightbox);
+
+    // 页脚
+    const footer = document.createElement("footer");
+    footer.className = "site-footer";
+    footer.innerHTML = `
+      <div class="badges">
+        <span class="badge">✨ 纯静态 HTML/CSS/JS</span>
+        <span class="badge">🪟 Glassmorphism</span>
+        <span class="badge">📦 GitHub Pages</span>
+        <span class="badge">🐱 煤球常驻</span>
+      </div>
+      <div>© ${new Date().getFullYear()} ${esc(CFG.author)} · ${esc(CFG.icpText)} · 建于 ${esc(CFG.buildDate)}</div>
+      <div style="margin-top:6px"><a href="${esc(CFG.github)}" target="_blank" rel="noopener noreferrer">GitHub</a> · 灵感来自 XinghuisamaBlogs</div>`;
+    document.body.appendChild(footer);
+
+    // 阅读进度条
+    const progress = document.createElement("div");
+    progress.id = "reading-progress";
+    document.body.appendChild(progress);
+  }
+
+  /* ---------------- 壁纸轮播 ---------------- */
+  let bgTimer = null;
+  function applyTheme(initial = false) {
+    const dark = store.get("dark", false);
+    document.documentElement.classList.toggle("dark", dark);
+    const btn = $("#nav-theme");
+    if (btn) btn.textContent = dark ? "☀️" : "🌙";
+    const groupId = store.get("group", DATA.wallpapers[0].id);
+    const group = DATA.wallpapers.find((g) => g.id === groupId) || DATA.wallpapers[0];
+    const layer = $("#bg-layer");
+    $$(".bg-slide", layer).forEach((n) => n.remove());
+    group.images.forEach((src, i) => {
+      const d = document.createElement("div");
+      d.className = "bg-slide" + (i === 0 ? " active" : "");
+      d.style.backgroundImage = `url("${src}")`;
+      layer.appendChild(d);
+    });
+    let index = 0;
+    clearInterval(bgTimer);
+    if (group.images.length > 1) {
+      bgTimer = setInterval(() => {
+        const slides = $$(".bg-slide", layer);
+        if (slides.length < 2) return;
+        slides[index].classList.remove("active");
+        index = (index + 1) % slides.length;
+        slides[index].classList.add("active");
+      }, 10000);
+    }
+    if (!initial) {
+      window.dispatchEvent(new CustomEvent("blog:themechanged", { detail: { dark, groupId } }));
+    }
+  }
+
+  /* ---------------- 弹幕 ---------------- */
+  function startDanmaku() {
+    const layer = $("#danmaku-layer");
+    const list = DATA.danmaku;
+    let i = 0;
+    function spawn() {
+      if (document.hidden) return;
+      const el = document.createElement("span");
+      el.className = "danmaku-item";
+      el.textContent = list[i % list.length];
+      i++;
+      el.style.top = (8 + Math.random() * 66) + "%";
+      el.style.animationDuration = (14 + Math.random() * 8) + "s";
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 23000);
+    }
+    setTimeout(spawn, 1800);
+    setInterval(spawn, 5500);
+  }
+
+  /* ---------------- 音乐：Web Audio 合成氛围曲 ---------------- */
+  const music = (function () {
+    let ctx = null;
+    let timer = null;
+    let progressTimer = null;
+    let index = store.get("track", 0);
+    let playing = false;
+    let elapsed = 0;
+    let step = 0;
+    const listeners = [];
+
+    function notify() { listeners.forEach((fn) => fn(state())); }
+    function state() { return { index, track: DATA.tracks[index], playing, elapsed }; }
+
+    function playNote(freq, when, dur, vol = 0.075) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, when);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1400, when);
+      gain.gain.setValueAtTime(0.0001, when);
+      gain.gain.exponentialRampToValueAtTime(vol, when + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      osc.connect(filter).connect(gain).connect(ctx.destination);
+      osc.start(when);
+      osc.stop(when + dur + 0.05);
+    }
+
+    function tick() {
+      if (!ctx) return;
+      const t = DATA.tracks[index];
+      const now = ctx.currentTime;
+      const scale = t.scale;
+      const pattern = [0, 2, 4, 3, 5, 3, 2, 1, 0, 3, 4, 2];
+      const note = scale[pattern[step % pattern.length] % scale.length];
+      playNote(note, now, 1.7, 0.07);
+      if (step % 4 === 0) playNote(scale[0] / 2, now, 2.4, 0.045);
+      step++;
+    }
+
+    function startAudio() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { toast("当前浏览器不支持 Web Audio"); return false; }
+      if (!ctx) ctx = new AC();
+      if (ctx.state === "suspended") ctx.resume();
+      clearInterval(timer);
+      tick();
+      timer = setInterval(tick, DATA.tracks[index].tempo);
+      return true;
+    }
+
+    function startProgress() {
+      clearInterval(progressTimer);
+      progressTimer = setInterval(() => {
+        const sec = parseDuration(DATA.tracks[index].duration);
+        elapsed = (elapsed + 1) % sec;
+        notify();
+      }, 1000);
+    }
+
+    function toggle() {
+      if (playing) {
+        playing = false;
+        clearInterval(timer);
+        clearInterval(progressTimer);
+        if (ctx && ctx.state === "running") ctx.suspend();
+      } else {
+        if (!startAudio()) return;
+        playing = true;
+        startProgress();
+      }
+      notify();
+    }
+
+    function select(i) {
+      index = (i + DATA.tracks.length) % DATA.tracks.length;
+      store.set("track", index);
+      elapsed = 0; step = 0;
+      if (playing) {
+        clearInterval(timer);
+        tick();
+        timer = setInterval(tick, DATA.tracks[index].tempo);
+      }
+      notify();
+    }
+
+    return {
+      state, toggle, next: () => select(index + 1), prev: () => select(index - 1), select,
+      onUpdate(fn) { listeners.push(fn); fn(state()); }
+    };
+  })();
+
+  function parseDuration(s) {
+    const [m, sec] = String(s || "3:00").split(":").map(Number);
+    return (m || 0) * 60 + (sec || 0);
+  }
+  function fmtTime(sec) {
+    return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+  }
+
+  /* ---------------- 搜索 ---------------- */
+  function openSearch() {
+    const mask = $("#search-modal");
+    mask.classList.add("open");
+    const input = $("#site-search-input");
+    input.value = "";
+    renderSearch("");
+    setTimeout(() => input.focus(), 50);
+  }
+  function closeModals() {
+    $$(".modal-mask.open").forEach((m) => m.classList.remove("open"));
+  }
+  function renderSearch(q) {
+    const key = q.trim().toLowerCase();
+    const box = $("#site-search-results");
+    const posts = DATA.posts.filter((p) => !key || (p.title + p.description + p.tags.join(" ")).toLowerCase().includes(key));
+    const moments = DATA.moments.filter((m) => !key || (m.text + m.tag).toLowerCase().includes(key));
+    if (!posts.length && !moments.length) {
+      box.innerHTML = `<div class="empty-state">没有找到相关内容，换个词试试？</div>`;
+      return;
+    }
+    box.innerHTML =
+      posts.map((p) => `<a class="search-result" href="post.html?slug=${encodeURIComponent(p.slug)}"><strong>📄 ${esc(p.title)}</strong><span>${esc(p.date)} · ${esc(p.tags.join(" / "))}</span></a>`).join("") +
+      moments.map((m) => `<a class="search-result" href="moments.html"><strong>💬 ${esc(m.text.slice(0, 48))}${m.text.length > 48 ? "…" : ""}</strong><span>${esc(m.date)} · 说说</span></a>`).join("");
+  }
+
+  /* ---------------- 交互绑定 ---------------- */
+  function bindEvents() {
+    $("#nav-theme").addEventListener("click", () => {
+      const dark = !document.documentElement.classList.contains("dark");
+      store.set("dark", dark);
+      applyTheme();
+    });
+    $("#nav-search").addEventListener("click", openSearch);
+    $("#site-search-input").addEventListener("input", (e) => renderSearch(e.target.value));
+    $$(".modal-mask").forEach((mask) => {
+      mask.addEventListener("click", (e) => { if (e.target === mask) closeModals(); });
+    });
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
+      if (e.key === "Escape") closeModals();
+    });
+    document.addEventListener("click", (e) => {
+      const copyBtn = e.target.closest(".copy-code");
+      if (copyBtn) copyText(copyBtn.dataset.copy || "", "代码");
+      const searchTrigger = e.target.closest("[data-open-search]");
+      if (searchTrigger) { e.preventDefault(); openSearch(); }
+      const photo = e.target.closest("[data-lightbox]");
+      if (photo) {
+        document.getElementById("lightbox-content").innerHTML =
+          `<img src="${esc(photo.dataset.lightbox)}" alt="${esc(photo.dataset.title || "")}"><p>${esc(photo.dataset.title || "")}</p>`;
+        $("#lightbox-modal").classList.add("open");
+      }
+    });
+
+    // 导航自动隐藏 / 回顶 / 阅读进度
+    let lastY = 0;
+    window.addEventListener("scroll", () => {
+      const y = window.scrollY;
+      const nav = $(".navbar");
+      nav.classList.toggle("hidden-nav", y > lastY && y > 100);
+      lastY = y;
+      $(".back-top").classList.toggle("show", y > 360);
+      const bar = $("#reading-progress");
+      if (bar && document.body.dataset.page === "post") {
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        bar.style.width = (h > 0 ? Math.min(100, (y / h) * 100) : 0) + "%";
+      }
+    }, { passive: true });
+    $(".back-top").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+    // 移动端圆盘菜单 + 可拖拽触发球
+    const trigger = $(".mobile-trigger");
+    const overlay = $(".radial-overlay");
+    let dragStartY = 0, moved = false, baseTop = 50;
+    trigger.addEventListener("pointerdown", (e) => {
+      dragStartY = e.clientY;
+      moved = false;
+      baseTop = (parseFloat(trigger.style.top) || 50);
+      trigger.setPointerCapture(e.pointerId);
+    });
+    trigger.addEventListener("pointermove", (e) => {
+      const dy = e.clientY - dragStartY;
+      if (Math.abs(dy) > 6) moved = true;
+      if (moved) {
+        const pct = Math.min(72, Math.max(28, baseTop + dy / window.innerHeight * 100));
+        trigger.style.top = pct + "%";
+        trigger.style.transform = "translateY(-50%)";
+      }
+    });
+    trigger.addEventListener("pointerup", () => {
+      if (!moved) overlay.classList.add("open");
+    });
+    $(".radial-core").addEventListener("click", () => overlay.classList.remove("open"));
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.classList.remove("open"); });
+
+    // 桌宠拖动 / 点击吐槽
+    const pet = $("#pet-widget");
+    const body = $("#pet-body");
+    const bubble = $("#pet-bubble");
+    let bubbleTimer = null;
+    function say(text) {
+      bubble.textContent = text;
+      bubble.classList.add("show");
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => bubble.classList.remove("show"), 3200);
+    }
+    setTimeout(() => say("喵~ 欢迎来到宝藏之地"), 1400);
+
+    let pDown = false, pMoved = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    body.addEventListener("pointerdown", (e) => {
+      pDown = true; pMoved = false;
+      sx = e.clientX; sy = e.clientY;
+      const r = pet.getBoundingClientRect();
+      ox = sx - r.left; oy = sy - r.top;
+      body.setPointerCapture(e.pointerId);
+    });
+    body.addEventListener("pointermove", (e) => {
+      if (!pDown) return;
+      if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 6) {
+        pMoved = true;
+        pet.style.right = "auto"; pet.style.bottom = "auto";
+        const left = Math.max(4, Math.min(window.innerWidth - 70, e.clientX - ox));
+        const top = Math.max(4, Math.min(window.innerHeight - 70, e.clientY - oy));
+        pet.style.left = left + "px"; pet.style.top = top + "px";
+      }
+    });
+    body.addEventListener("pointerup", () => {
+      if (!pDown) return;
+      pDown = false;
+      if (pMoved) {
+        store.set("petPos", { left: parseFloat(pet.style.left), top: parseFloat(pet.style.top) });
+      } else {
+        const quotes = DATA.petQuotes;
+        say(quotes[Math.floor(Math.random() * quotes.length)]);
+      }
+    });
+  }
+
+  /* ---------------- 对外 UI 工具 ---------------- */
+  window.BLOG_UI = { toast, copyText, closeModals, music, store, esc, $, applyTheme };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    buildShell();
+    applyTheme(true);
+    bindEvents();
+    startDanmaku();
+    if (typeof window.renderBlogPage === "function") window.renderBlogPage();
+  });
+})();
