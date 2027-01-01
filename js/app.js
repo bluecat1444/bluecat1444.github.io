@@ -114,7 +114,7 @@
       a.style.top = y + "px";
       wheel.appendChild(a);
     });
-    wheel.innerHTML += `<button type="button" class="radial-core" aria-label="关闭菜单">✕</button>`;
+    wheel.innerHTML += `<button type="button" class="radial-core" aria-label="关闭菜单"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>`;
     overlay.appendChild(wheel);
     document.body.appendChild(overlay);
 
