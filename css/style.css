@@ -851,6 +851,53 @@ html.dark .theme-chip { background: rgba(255, 255, 255, .06); }
 .masonry .photo-tile img { height: auto; aspect-ratio: 4 / 3; }
 .masonry .photo-tile:nth-child(3n+1) img { aspect-ratio: 3 / 4; }
 .masonry .photo-tile figcaption { opacity: 1; }
+
+/* ---------- 照片墙：大图居中单列布局 ---------- */
+.photo-hero {
+  flex: 1;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-in;
+}
+.photo-hero img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 20px;
+  transition: transform .5s ease, box-shadow .5s ease;
+}
+.photo-hero:hover img { transform: scale(1.02); box-shadow: 0 12px 30px rgba(15, 23, 42, .18); }
+
+.photo-feed {
+  max-width: 660px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.photo-feed-item { padding: 14px; border-radius: 26px; cursor: zoom-in; }
+.photo-feed-img img {
+  width: 100%;
+  max-height: 520px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 18px;
+  transition: transform .5s ease;
+}
+.photo-feed-item:hover .photo-feed-img img { transform: scale(1.015); }
+.photo-feed-item figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 8px 4px;
+  font-family: var(--font-sans);
+}
+.photo-feed-item figcaption strong { font-size: 14px; color: var(--text); }
+.photo-feed-item figcaption span { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+
 .photo-empty {
   flex: 1;
   min-height: 200px;
@@ -1116,6 +1163,8 @@ html.dark .pet-body { background: linear-gradient(135deg, rgba(51,65,85,.8), rgb
   .stats { gap: 12px; }
   .post-grid, .moment-list, .friend-grid, .about-grid, .article-nav { grid-template-columns: 1fr; }
   .masonry { columns: 1; }
+  .photo-feed-item figcaption { flex-wrap: wrap; }
+  .photo-hero img { aspect-ratio: 4 / 3; border-radius: 18px; }
   .article-cover { height: 180px; }
   .radial-wheel { width: 300px; height: 300px; }
   .pet-widget { right: 12px; bottom: 12px; }

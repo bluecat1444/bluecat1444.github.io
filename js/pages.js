@@ -254,9 +254,7 @@
         <div class="col-4">
           <div class="glass preview-card">
             <div class="card-heading"><span>🖼️ 照片墙</span><span class="dot"></span></div>
-            ${D.photos.length ? `<div class="photo-mosaic">
-              ${D.photos.slice(0, 5).map((p) => `<figure class="photo-tile" data-lightbox="${esc(p.src)}" data-title="${esc(p.title)}"><img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy"><figcaption>${esc(p.title)}</figcaption></figure>`).join("")}
-            </div>` : `<div class="photo-empty"><div class="photo-empty-icon">🖼️</div><strong>照片墙待入住</strong><span>把你的照片放进 assets/，再在 js/data.js 里添加就好</span></div>`}
+            ${D.photos.length ? `<div class="photo-hero" data-lightbox="${esc(D.photos[0].src)}" data-title="${esc(D.photos[0].title)}"><img src="${esc(D.photos[0].src)}" alt="${esc(D.photos[0].title)}" loading="lazy"></div>` : `<div class="photo-empty"><div class="photo-empty-icon">🖼️</div><strong>照片墙待入住</strong><span>把你的照片放进 assets/，再在 js/data.js 里添加就好</span></div>`}
             <a class="more-link" href="photowall.html">${D.photos.length ? "查看全部照片 →" : "去照片墙看看 →"}</a>
           </div>
         </div>
@@ -378,10 +376,10 @@
       <div class="page-title-row">
         <div><span class="en">Photo Wall</span><h1 class="page-title">照片墙</h1><p class="page-sub">${D.photos.length ? `点开任意一张，看看那一刻的光。共 ${D.photos.length} 张。` : "这里留给以后的真实照片。"}</p></div>
       </div>
-      ${D.photos.length ? `<div class="masonry">
-        ${D.photos.map((p) => `<figure class="glass photo-tile" data-lightbox="${esc(p.src)}" data-title="${esc(p.title)} · ${fmtDate(p.date)}" style="padding:0;border-radius:18px">
-          <img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy">
-          <figcaption>📷 ${esc(p.title)} <span style="opacity:.7">· ${esc(p.tag)}</span></figcaption>
+      ${D.photos.length ? `<div class="photo-feed">
+        ${D.photos.map((p) => `<figure class="glass glass-hover photo-feed-item" data-lightbox="${esc(p.src)}" data-title="${esc(p.title)} · ${fmtDate(p.date)}">
+          <div class="photo-feed-img"><img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy"></div>
+          <figcaption><strong>📷 ${esc(p.title)}</strong><span>${fmtDate(p.date)} · ${esc(p.tag)}</span></figcaption>
         </figure>`).join("")}
       </div>` : `<div class="glass photo-empty photo-empty-page">
         <div class="photo-empty-icon">🖼️</div>
