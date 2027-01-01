@@ -939,11 +939,10 @@ html.dark .search-input { background: rgba(255, 255, 255, .07); }
 }
 .pet-bubble.show { opacity: 1; transform: none; }
 .pet-body {
-  width: 62px; height: 62px; border-radius: 50%;
+  width: 78px; height: 78px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  font-size: 32px;
-  background: linear-gradient(135deg, rgba(255,255,255,.7), rgba(224,231,255,.55));
-  border: 1px solid rgba(255, 255, 255, .75);
+  background: linear-gradient(135deg, rgba(255,255,255,.72), rgba(224,231,255,.5));
+  border: 1px solid rgba(255, 255, 255, .8);
   box-shadow: 0 10px 28px rgba(79, 70, 229, .22);
   backdrop-filter: blur(10px);
   cursor: grab; user-select: none;
@@ -951,9 +950,83 @@ html.dark .search-input { background: rgba(255, 255, 255, .07); }
   animation: pet-bob 3.4s ease-in-out infinite;
 }
 .pet-body:active { cursor: grabbing; }
-.pet-body:hover { transform: scale(1.1); }
+.pet-body:hover { transform: scale(1.08); }
 @keyframes pet-bob { 50% { transform: translateY(-5px); } }
 html.dark .pet-body { background: linear-gradient(135deg, rgba(51,65,85,.8), rgba(99,102,241,.4)); }
+
+/* ---------- 卡通桌宠丧彪：动作与表情 ---------- */
+#pet-cartoon, .sb-svg { width: 100%; height: 100%; overflow: visible; }
+.sb-svg g, .sb-svg path, .sb-svg ellipse {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.sb-eyes, .sb-prop, .sb-spikes, .sb-claws { visibility: hidden; }
+.sb-eyes-open { visibility: visible; }
+.sb-body { animation: sb-breathe 2.8s ease-in-out infinite; }
+.sb-tail { animation: sb-tail 2.4s ease-in-out infinite; }
+.sb-tail-tip { animation: sb-tail 2.4s ease-in-out infinite .15s; }
+.sb-sun { animation: sb-sun 12s linear infinite; }
+@keyframes sb-breathe { 50% { transform: scale(1.035, .975); } }
+@keyframes sb-tail { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(12deg); } }
+@keyframes sb-sun { to { transform: rotate(360deg); } }
+
+/* 打盹 */
+.act-nap .sb-eyes-open { visibility: hidden; }
+.act-nap .sb-eyes-shut, .act-nap .sb-zzz { visibility: visible; }
+.act-nap .sb-body { animation: sb-breathe 3.8s ease-in-out infinite; }
+.act-nap .sb-cat { transform: translateY(4px) scale(1.02, .94); }
+.act-nap .sb-tail { animation-duration: 4.5s; }
+.act-nap .sb-zzz { animation: sb-float 2.6s ease-in-out infinite; }
+@keyframes sb-float { 0%,100% { transform: translateY(2px); opacity: .55; } 50% { transform: translateY(-5px); opacity: 1; } }
+
+/* 眯眼装看不见 */
+.act-ignore .sb-eyes-open { visibility: hidden; }
+.act-ignore .sb-eyes-squint, .act-ignore .sb-dots { visibility: visible; }
+.act-ignore .sb-head { animation: sb-look-away 3s ease-in-out infinite; }
+.act-ignore .sb-dots { animation: sb-float 3s ease-in-out infinite; }
+@keyframes sb-look-away { 0%,100% { transform: rotate(0); } 50% { transform: rotate(7deg) translateX(2px); } }
+
+/* 抬爪警告 */
+.act-swipe .sb-eyes-open { visibility: hidden; }
+.act-swipe .sb-eyes-wide, .act-swipe .sb-claws, .act-swipe .sb-alert { visibility: visible; }
+.act-swipe .sb-paw-right { animation: sb-swipe .75s cubic-bezier(.2,.9,.2,1.3) 2; }
+.act-swipe .sb-alert { animation: sb-pop .7s ease-in-out 2; }
+@keyframes sb-swipe {
+  0%,100% { transform: translateY(0) rotate(0); }
+  35% { transform: translate(6px, -16px) rotate(-38deg); }
+  65% { transform: translate(-4px, -8px) rotate(14deg); }
+}
+@keyframes sb-pop { 0%,100% { transform: scale(.7); opacity: .6; } 45% { transform: scale(1.25); opacity: 1; } }
+
+/* 翻肚皮 */
+.act-belly .sb-eyes-open { visibility: hidden; }
+.act-belly .sb-eyes-shut, .act-belly .sb-hearts { visibility: visible; }
+.act-belly .sb-cat { animation: sb-roll 3s ease-in-out infinite; }
+.act-belly .sb-paw-left { transform: rotate(-28deg) translate(-3px, -4px); }
+.act-belly .sb-paw-right { transform: rotate(28deg) translate(3px, -4px); }
+.act-belly .sb-hearts { animation: sb-float 2.2s ease-in-out infinite; }
+@keyframes sb-roll { 0%,100% { transform: rotate(-14deg) translateY(2px); } 50% { transform: rotate(-30deg) translateY(5px); } }
+
+/* 炸毛 */
+.act-startle .sb-eyes-open { visibility: hidden; }
+.act-startle .sb-eyes-wide, .act-startle .sb-spikes, .act-startle .sb-alert { visibility: visible; }
+.act-startle .sb-cat { animation: sb-shake .45s ease-in-out 3; }
+.act-startle .sb-ear { transform: scale(1.18) translateY(-2px); }
+.act-startle .sb-alert { animation: sb-pop .45s ease-in-out 3; }
+@keyframes sb-shake { 0%,100% { transform: translateX(0) scale(1.06); } 25% { transform: translateX(-3px) scale(1.1); } 75% { transform: translateX(3px) scale(1.1); } }
+
+/* 盯小鱼干 */
+.act-snack .sb-eyes-open { visibility: hidden; }
+.act-snack .sb-eyes-wide, .act-snack .sb-fish { visibility: visible; }
+.act-snack .sb-head { animation: sb-sniff 1.5s ease-in-out infinite; }
+.act-snack .sb-fish { animation: sb-float 1.6s ease-in-out infinite; }
+.act-snack .sb-tail { animation-duration: .9s; }
+@keyframes sb-sniff { 0%,100% { transform: rotate(0); } 50% { transform: rotate(9deg) translate(2px, 3px); } }
+
+/* 巡视地砖 */
+.act-patrol .sb-cat { animation: sb-walk 1.8s ease-in-out infinite; }
+.act-patrol .sb-tail { animation-duration: 1.1s; }
+@keyframes sb-walk { 0%,100% { transform: translateX(-4px) rotate(-2deg); } 50% { transform: translateX(4px) rotate(2deg); } }
 
 #toast-container {
   position: fixed; top: calc(var(--nav-h) + 16px); left: 50%;

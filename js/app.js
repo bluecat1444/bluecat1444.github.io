@@ -118,7 +118,7 @@
     overlay.appendChild(wheel);
     document.body.appendChild(overlay);
 
-    // 桌宠煤球
+    // 桌宠丧彪
     const pet = document.createElement("div");
     pet.className = "pet-widget";
     pet.id = "pet-widget";
@@ -129,7 +129,7 @@
       pet.style.left = savedPos.left + "px";
       pet.style.top = savedPos.top + "px";
     }
-    pet.innerHTML = `<div class="pet-bubble" id="pet-bubble"></div><div class="pet-body" id="pet-body" title="点我一下喵~">🐱</div>`;
+    pet.innerHTML = `<div class="pet-bubble" id="pet-bubble"></div><div class="pet-body" id="pet-body" title="点我一下，丧彪可能抬爪~"><div id="pet-cartoon"></div></div>`;
     document.body.appendChild(pet);
 
     // 回顶按钮
@@ -166,7 +166,7 @@
         <span class="badge">✨ 纯静态 HTML/CSS/JS</span>
         <span class="badge">🪟 Glassmorphism</span>
         <span class="badge">📦 GitHub Pages</span>
-        <span class="badge">🐱 煤球常驻</span>
+        <span class="badge">🐾 丧彪常驻</span>
       </div>
       <div>© ${new Date().getFullYear()} ${esc(CFG.author)} · ${esc(CFG.icpText)} · 建于 ${esc(CFG.buildDate)}</div>
       <div style="margin-top:6px"><a href="${esc(CFG.github)}" target="_blank" rel="noopener noreferrer">GitHub</a> · 灵感来自 XinghuisamaBlogs</div>`;
@@ -440,7 +440,8 @@
       clearTimeout(bubbleTimer);
       bubbleTimer = setTimeout(() => bubble.classList.remove("show"), 3200);
     }
-    setTimeout(() => say("喵~ 欢迎来到宝藏之地"), 1400);
+    window.BLOG_UI.petSay = say;
+    setTimeout(() => say("……瞥了你一眼，继续晒太阳。"), 1400);
 
     let pDown = false, pMoved = false, sx = 0, sy = 0, ox = 0, oy = 0;
     body.addEventListener("pointerdown", (e) => {
@@ -465,6 +466,8 @@
       pDown = false;
       if (pMoved) {
         store.set("petPos", { left: parseFloat(pet.style.left), top: parseFloat(pet.style.top) });
+      } else if (window.BLOG_PET && typeof window.BLOG_PET.poke === "function") {
+        window.BLOG_PET.poke();
       } else {
         const quotes = DATA.petQuotes;
         say(quotes[Math.floor(Math.random() * quotes.length)]);
@@ -473,7 +476,7 @@
   }
 
   /* ---------------- 对外 UI 工具 ---------------- */
-  window.BLOG_UI = { toast, copyText, closeModals, music, store, esc, $, applyTheme };
+  window.BLOG_UI = { toast, copyText, closeModals, music, store, esc, $, applyTheme, petSay: () => {} };
 
   document.addEventListener("DOMContentLoaded", () => {
     buildShell();
