@@ -11,7 +11,7 @@ window.BLOG_DATA = {
     author: "小猪配嘴",
     bio: "在代码、咖啡与奇思妙想之间打转的普通人。喜欢折腾前端、记录生活碎片，偶尔和煤球一起发呆。",
     avatar: "assets/avatar.svg",
-    buildDate: "2026-01-01",
+    buildDate: "2027-01-01",
     github: "https://github.com/bluecat1444",
     email: "1444324563@qq.com",
     qq: "1444324563",
@@ -376,10 +376,9 @@ pet.addEventListener("pointerdown", (e) => {
       { name: "折腾壁纸与配色", level: 100, color: "#14b8a6" }
     ],
     timeline: [
-      { date: "2026.01", title: "站长诞生", desc: "第一次认真给自己搭一个不被算法打扰的角落。" },
-      { date: "2026.06", title: "搬进毛玻璃", desc: "迷上了柔和渐变与半透明卡片，重写了整套样式。" },
-      { date: "2026.10", title: "煤球入住", desc: "给页面角落加了一只会吐槽的桌宠。" },
-      { date: "2026.12", title: "彻底静态化", desc: "去掉所有后端依赖，把内容收进一个 data.js，交给 GitHub Pages 托管。" }
+      { date: "2027.01.01", title: "一句话，动工", desc: "把「想要一个像 XinghuisamaBlogs 那样有毛玻璃质感的个人小站」交给 WorkBuddy，第一版页面在跨年夜的屏幕里亮了起来。" },
+      { date: "2027.01.01", title: "把玻璃擦亮", desc: "调渐变、磨圆角、加壁纸轮播与昼夜切换，顺手把会吐槽的桌宠煤球和移动端圆盘导航也请进了门。" },
+      { date: "2027.01.01", title: "安家 GitHub Pages", desc: "33 个文件、零外链依赖，推送到 bluecat1444.github.io，从此有了一处不用守着服务器的安静角落。" }
     ]
   }
 };

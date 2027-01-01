@@ -495,9 +495,9 @@
           <div class="glass about-card">
             <div class="card-heading"><span>📄 关于这座小站</span><span class="dot"></span></div>
             <p style="font-size:13.5px;line-height:1.9;color:var(--text-soft)">
-              这是一个纯静态博客：没有数据库、没有后台、没有第三方统计。全部内容存放在 <code>js/data.js</code>，
-              修改后推送到 GitHub，Pages 会自动更新。视觉上致敬了 XinghuisamaBlogs 的毛玻璃与流动壁纸风格，
-              并加上了 Web Audio 合成音乐、移动端圆盘导航与桌宠煤球。
+              这是一个由 WorkBuddy 于 2027 年 1 月 1 日协助编写的纯静态博客：没有数据库、没有后台、没有第三方统计。
+              全部内容存放在 <code>js/data.js</code>，修改后推送到 GitHub，Pages 会自动更新。
+              视觉上致敬了 XinghuisamaBlogs 的毛玻璃与流动壁纸风格，并加上了 Web Audio 合成音乐、移动端圆盘导航与桌宠煤球。
             </p>
             <a class="more-link" href="${esc(D.config.github)}" target="_blank" rel="noopener noreferrer">去 GitHub 看看源码 →</a>
           </div>
