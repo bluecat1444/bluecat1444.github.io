@@ -32,7 +32,7 @@
           <div class="stat-divider"></div>
           <div class="stat"><div class="stat-num">${D.moments.length}</div><div class="stat-label">说说</div></div>
           <div class="stat-divider"></div>
-          <div class="stat"><div class="stat-num">${D.photos.length}</div><div class="stat-label">照片</div></div>
+          <div class="stat"><div class="stat-num">${D.wallpapers.length}</div><div class="stat-label">壁纸</div></div>
         </div>
         <div class="socials" id="social-buttons">
           <a class="social-btn" href="${esc(c.github)}" target="_blank" rel="noopener noreferrer" title="GitHub">GitHub</a>
@@ -92,7 +92,7 @@
       <div class="dashboard-list">
         <div class="dashboard-row"><span>已发布文章</span><b>${D.posts.length} 篇</b></div>
         <div class="dashboard-row"><span>云端杂谈</span><b>${D.moments.length} 条</b></div>
-        <div class="dashboard-row"><span>相册收藏</span><b>${D.photos.length} 张</b></div>
+        <div class="dashboard-row"><span>相册收藏</span><b>${D.photos.length} 张${D.photos.length ? "" : " · 待添加"}</b></div>
         <div class="dashboard-row"><span>壁纸分组</span><b>${D.wallpapers.length} 组</b></div>
         <div class="dashboard-row"><span>托管方式</span><b>GitHub Pages</b></div>
         <div class="dashboard-row"><span>建站日期</span><b>${esc(D.config.buildDate)}</b></div>
@@ -254,10 +254,10 @@
         <div class="col-4">
           <div class="glass preview-card">
             <div class="card-heading"><span>🖼️ 照片墙</span><span class="dot"></span></div>
-            <div class="photo-mosaic">
+            ${D.photos.length ? `<div class="photo-mosaic">
               ${D.photos.slice(0, 5).map((p) => `<figure class="photo-tile" data-lightbox="${esc(p.src)}" data-title="${esc(p.title)}"><img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy"><figcaption>${esc(p.title)}</figcaption></figure>`).join("")}
-            </div>
-            <a class="more-link" href="photowall.html">查看全部照片 →</a>
+            </div>` : `<div class="photo-empty"><div class="photo-empty-icon">🖼️</div><strong>照片墙待入住</strong><span>把你的照片放进 assets/，再在 js/data.js 里添加就好</span></div>`}
+            <a class="more-link" href="photowall.html">${D.photos.length ? "查看全部照片 →" : "去照片墙看看 →"}</a>
           </div>
         </div>
 
@@ -376,14 +376,18 @@
   function photowall() {
     root().innerHTML = `
       <div class="page-title-row">
-        <div><span class="en">Photo Wall</span><h1 class="page-title">照片墙</h1><p class="page-sub">点开任意一张，看看那一刻的光。共 ${D.photos.length} 张。</p></div>
+        <div><span class="en">Photo Wall</span><h1 class="page-title">照片墙</h1><p class="page-sub">${D.photos.length ? `点开任意一张，看看那一刻的光。共 ${D.photos.length} 张。` : "这里留给以后的真实照片。"}</p></div>
       </div>
-      <div class="masonry">
+      ${D.photos.length ? `<div class="masonry">
         ${D.photos.map((p) => `<figure class="glass photo-tile" data-lightbox="${esc(p.src)}" data-title="${esc(p.title)} · ${fmtDate(p.date)}" style="padding:0;border-radius:18px">
           <img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy">
           <figcaption>📷 ${esc(p.title)} <span style="opacity:.7">· ${esc(p.tag)}</span></figcaption>
         </figure>`).join("")}
-      </div>`;
+      </div>` : `<div class="glass photo-empty photo-empty-page">
+        <div class="photo-empty-icon">🖼️</div>
+        <strong>照片墙还没有照片</strong>
+        <span>示例图片已清空。把你的照片放进 <code>assets/</code>，再在 <code>js/data.js</code> 的 <code>photos</code> 数组里加一条就能显示。</span>
+      </div>`}`;
     bindShared();
   }
 

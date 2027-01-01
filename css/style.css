@@ -830,6 +830,27 @@ html.dark .theme-chip { background: rgba(255, 255, 255, .06); }
 .masonry .photo-tile img { height: auto; aspect-ratio: 4 / 3; }
 .masonry .photo-tile:nth-child(3n+1) img { aspect-ratio: 3 / 4; }
 .masonry .photo-tile figcaption { opacity: 1; }
+.photo-empty {
+  flex: 1;
+  min-height: 200px;
+  border-radius: 16px;
+  border: 1.5px dashed var(--glass-border);
+  background: rgba(255, 255, 255, .14);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; text-align: center; padding: 24px 18px;
+  color: var(--text-soft);
+}
+html.dark .photo-empty { background: rgba(255, 255, 255, .04); }
+.photo-empty-icon { font-size: 34px; opacity: .85; }
+.photo-empty strong { font-size: 14px; color: var(--text); }
+.photo-empty span { font-size: 11.5px; line-height: 1.7; max-width: 260px; }
+.photo-empty-page { min-height: 280px; gap: 12px; }
+.photo-empty-page span { max-width: 420px; font-size: 13px; }
+.photo-empty code {
+  font-family: Consolas, monospace; font-size: .92em;
+  padding: 1px 5px; border-radius: 5px;
+  background: rgba(99, 102, 241, .12); color: var(--accent);
+}
 
 /* ---------- 说说 / 友链 / 关于 ---------- */
 .moment-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
