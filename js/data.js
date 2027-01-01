@@ -10,7 +10,7 @@ window.BLOG_DATA = {
     navAfter: "宝藏之地",
     author: "小猪配嘴",
     bio: "在代码、咖啡与奇思妙想之间打转的普通人。喜欢折腾前端、记录生活碎片，偶尔去园区看丧彪瘫在暖地砖上发呆。",
-    avatar: "assets/sangbiao-2.jpg",
+    avatar: "assets/avatar.jpg",
     buildDate: "2027-01-01",
     github: "https://github.com/bluecat1444",
     email: "1444324563@qq.com",
