@@ -15,7 +15,7 @@ window.BLOG_DATA = {
     github: "https://github.com/bluecat1444",
     email: "1444324563@qq.com",
     qq: "1444324563",
-    wechat: "xiaozhu-peizui",
+    wechat: "blue_cat1234",
     icpText: "纯静态 · GitHub Pages 托管",
     defaultCover: "assets/cover-1.svg",
     friendApplyTemplate: "名称：小猪配嘴 の 宝藏之地\n简介：在代码、咖啡与奇思妙想之间打转\n链接：https://bluecat1444.github.io\n头像：https://bluecat1444.github.io/assets/avatar.svg"
