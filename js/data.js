@@ -22,7 +22,9 @@ window.BLOG_DATA = {
       api: "https://api.restful-api.dev/objects",
       objectId: "ff808181a2289a8e01a2d621aa8a7ce2",
       maxNick: 16,
-      maxLength: 240
+      maxLength: 240,
+      /* 站长口令的 SHA-256 哈希（页面上不存明文；换口令时改这个哈希即可） */
+      adminSha: "3ed265ff1f6ec1db58063c33e0ce8936be7ae9b5cb9955839b2d67349e56a6c7"
     },
     /* 访问计数：Abacus 免费计数接口（无需注册，失败时自动降级为本地计数） */
     visits: {

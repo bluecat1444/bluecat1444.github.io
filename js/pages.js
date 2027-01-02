@@ -555,6 +555,8 @@
     const KEY_CACHE = "xhblog_gb_cache";
     const KEY_LAST = "xhblog_gb_last";
     const KEY_NICK = "xhblog_gb_nick";
+    const KEY_ADMIN = "xhblog_gb_admin";
+    const isAdmin = () => readLS(KEY_ADMIN, false) === true;
 
     root().innerHTML = `
       <div class="page-title-row">
@@ -580,7 +582,7 @@
         </div>
       </div>
       <div class="glass guestbook-card">
-        <div class="card-heading"><span>✍️ 留言 · 访客留痕墙</span><span class="dot"></span></div>
+        <div class="card-heading"><span>✍️ 留言 · 访客留痕墙</span><span class="dot"></span><button type="button" class="gb-admin-entry" data-gb-admin-entry title="站长入口">🛡</button></div>
         <p class="page-sub gb-hint">不用登录、也不用注册，填个昵称就能给大肥鱼留言。每条留言都会带着昵称和时间留在这面墙上，成为你来过的专属脚印。</p>
         <form class="gb-form" data-gb-form autocomplete="off" novalidate>
           <div class="gb-row">
@@ -590,6 +592,10 @@
           <textarea class="gb-textarea" data-gb-text maxlength="${MAX_LEN}" rows="3" placeholder="想对大肥鱼说点什么…（${MAX_LEN} 字以内）" aria-label="留言内容"></textarea>
           <div class="gb-meta"><span data-gb-count>0 / ${MAX_LEN}</span><span data-gb-status>留言存在云端，随时回来看看～</span></div>
         </form>
+        <div class="gb-admin-bar" data-gb-admin-bar hidden>
+          <span>🛡 站长模式已开启，可管理所有留言</span>
+          <button type="button" data-gb-admin-exit>退出站长模式</button>
+        </div>
         <div class="gb-list" data-gb-list>
           <div class="gb-empty">正在把留言捞上来…</div>
         </div>
@@ -634,6 +640,8 @@
     }
 
     function render() {
+      const adminBar = document.querySelector("[data-gb-admin-bar]");
+      if (adminBar) adminBar.hidden = !isAdmin();
       const own = readLS(KEY_OWN, []);
       const pending = readLS(KEY_PENDING, []);
       const all = gb.comments.slice();
@@ -653,7 +661,7 @@
               <b class="gb-nick">${esc(item.nick || "匿名")}</b>
               ${item.admin ? '<span class="gb-tag">站长</span>' : ""}
               <time class="gb-time">${esc(fmtTime(item.ts || Date.now()))}</time>
-              ${mine && !item.admin ? `<button type="button" class="gb-del" data-gb-del="${esc(item.id)}">删除</button>` : ""}
+              ${(mine && !item.admin) || isAdmin() ? `<button type="button" class="gb-del" data-gb-del="${esc(item.id)}">删除</button>` : ""}
             </div>
             <p class="gb-text">${text}</p>
           </div>
@@ -784,6 +792,27 @@
       render();
     }
 
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function adminUnlock() {
+      const pass = window.prompt("站长口令：", "");
+      if (pass == null || !pass.trim()) return;
+      if (!g.adminSha) { setStatus("站长模式未配置～"); return; }
+      setStatus("正在验证口令…");
+      let hex = "";
+      try { hex = await sha256Hex(pass); } catch (e) { setStatus("当前浏览器不支持口令验证～"); return; }
+      if (hex === g.adminSha) {
+        writeLS(KEY_ADMIN, true);
+        render();
+        setStatus("站长模式已开启 🛡 可以管理所有留言啦");
+      } else {
+        setStatus("口令不对哦～");
+      }
+    }
+
     form.addEventListener("submit", submit);
     textEl.addEventListener("input", updateCount);
     listEl.addEventListener("click", (ev) => {
@@ -793,6 +822,17 @@
       if (!window.confirm("要删掉这条留言吗？")) return;
       btn.disabled = true;
       remove(id);
+    });
+    document.querySelector("[data-gb-admin-entry]").addEventListener("click", () => {
+      if (isAdmin()) render();
+      else adminUnlock();
+    });
+    document.querySelector("[data-gb-admin-bar]").addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-gb-admin-exit]")) {
+        writeLS(KEY_ADMIN, false);
+        render();
+        setStatus("已退出站长模式～");
+      }
     });
     nickEl.value = readLS(KEY_NICK, "");
     updateCount();
