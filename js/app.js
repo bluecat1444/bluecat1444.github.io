@@ -176,8 +176,29 @@
         <span class="badge">🐟 大肥鱼常驻</span>
       </div>
       <div>© ${new Date().getFullYear()} ${esc(CFG.author)} · ${esc(CFG.icpText)} · 建于 ${esc(CFG.buildDate)}</div>
-      <div style="margin-top:6px"><a href="${esc(CFG.github)}" target="_blank" rel="noopener noreferrer">GitHub</a> · 灵感来自 XinghuisamaBlogs</div>
-      <div class="footer-disclaimer">免责声明：本站为个人非营利性兴趣小站，所有内容仅供学习交流参考，不构成任何商业建议。文章与代码均为原创，转载请注明出处；所引用素材（如字体、图标、音乐等）版权归原作者所有，如有侵权请联系站长删除。留言板内容为访客自主发表，仅代表留言者个人观点，与本站立场无关；本站依法对违法违规内容不予展示，欢迎广大网友监督举报。继续浏览本站即视为已阅读并同意本声明。</div>`;
+      <div style="margin-top:6px"><a href="${esc(CFG.github)}" target="_blank" rel="noopener noreferrer">GitHub</a> · 灵感来自 XinghuisamaBlogs · <a href="javascript:void(0)" data-disclaimer-open>免责声明</a></div>`;
+
+    // 免责声明弹窗
+    const disMask = document.createElement("div");
+    disMask.className = "modal-mask";
+    disMask.id = "disclaimer-modal";
+    disMask.innerHTML = `
+      <div class="modal-box disclaimer-box">
+        <h2 style="margin:0 0 12px;font-size:18px">⚖️ 免责声明</h2>
+        <div class="disclaimer-text">
+          <p><b>一、站点性质</b>：本站（bluecat1444.github.io）为个人非营利性兴趣小站，内容仅供学习交流与技术分享参考，不构成任何商业建议或投资依据。</p>
+          <p><b>二、版权说明</b>：本站文章、代码与页面设计均为站长原创，转载请著名出处并附原文链接；页面中引用的第三方素材（包括但不限于字体、图标、音乐、开源项目等）版权归原作者所有，如有侵权请联系站长，将在核实后第一时间删除。</p>
+          <p><b>三、留言内容</b>：留言板内容均为访客自主发表，仅代表留言者个人观点，与本站立场无关；本站依法依规对违法违规、侵犯他人权益的内容不予展示，发现后有权直接删除，欢迎广大网友监督举报。</p>
+          <p><b>四、法律责任</b>：本站承诺遵守《中华人民共和国网络安全法》《互联网信息服务管理办法》等法律法规，不发布、不传播违法有害信息。因使用本站内容而产生的任何直接或间接损失，本站不承担责任。</p>
+          <p><b>五、声明生效</b>：继续浏览并使用本站，即视为您已阅读并同意本声明全部内容。本声明最终解释权归站长所有。</p>
+        </div>
+        <button type="button" class="disclaimer-close">我知道了</button>
+      </div>`;
+    document.body.appendChild(disMask);
+    disMask.addEventListener("click", (e) => {
+      if (e.target === disMask || e.target.closest("[data-disclaimer-close], .disclaimer-close")) disMask.classList.remove("open");
+    });
+    footer.querySelector("[data-disclaimer-open]").addEventListener("click", () => disMask.classList.add("open"));
     document.body.appendChild(footer);
 
     // 阅读进度条

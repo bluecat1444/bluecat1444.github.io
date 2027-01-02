@@ -1115,18 +1115,27 @@ html.dark .search-input { background: rgba(255, 255, 255, .07); }
   backdrop-filter: blur(8px);
 }
 .site-footer a { color: var(--accent); }
-.footer-disclaimer {
-  max-width: 720px;
-  margin: 12px auto 0;
-  padding: 10px 14px;
-  border: 1px solid var(--glass-border);
-  border-radius: 12px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(8px);
-  font-size: 11px;
-  line-height: 1.8;
-  color: var(--text-soft);
-  opacity: .85;
+.disclaimer-box {
+  max-width: 560px;
+  width: calc(100% - 40px);
+  max-height: 76vh;
+  overflow-y: auto;
+  text-align: left;
+}
+.disclaimer-text { font-size: 13px; line-height: 1.9; color: var(--text-soft); }
+.disclaimer-text p { margin: 0 0 10px; }
+.disclaimer-text b { color: var(--text); }
+.disclaimer-close {
+  display: block;
+  margin: 6px auto 0;
+  padding: 8px 28px;
+  border: none;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent2, var(--accent)));
+  cursor: pointer;
 }
 
 /* ---------- 响应式 ---------- */
