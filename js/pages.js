@@ -525,8 +525,9 @@
           <div class="glass about-card">
             <div class="card-heading"><span>📄 关于这座小站</span><span class="dot"></span></div>
             <p style="font-size:13.5px;line-height:1.9;color:var(--text-soft)">
-              这是一个由 WorkBuddy 于 2027 年 1 月 1 日协助编写的纯静态博客：没有数据库、没有后台、没有第三方统计。
-              全部内容存放在 <code>js/data.js</code>，修改后推送到 GitHub，Pages 会自动更新。
+              这是一个由 WorkBuddy 于 2027 年 1 月 1 日协助编写的纯静态博客：没有数据库，也没有自建后台。
+              文字、照片与歌曲主题全部存放在 <code>js/data.js</code>，修改后推送到 GitHub，Pages 会自动更新；
+              留言寄存在仓库的 GitHub Discussions（Giscus），访问计数走公开计数接口，运行时间由浏览器现场计算。
               视觉上致敬了 XinghuisamaBlogs 的毛玻璃与流动壁纸风格，并加上了 Web Audio 合成音乐、移动端圆盘导航与会撒娇吐泡泡的桌宠大肥鱼。
             </p>
             <a class="more-link" href="${esc(D.config.github)}" target="_blank" rel="noopener noreferrer">去 GitHub 看看源码 →</a>
