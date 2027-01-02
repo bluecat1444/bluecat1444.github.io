@@ -1007,12 +1007,11 @@ html.dark .search-input { background: rgba(255, 255, 255, .07); }
 }
 .pet-bubble.show { opacity: 1; transform: none; }
 .pet-body {
-  width: 112px; height: 112px; border-radius: 50%;
+  width: 112px; height: 112px;
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, rgba(255,255,255,.72), rgba(224,231,255,.5));
-  border: 1px solid rgba(255, 255, 255, .8);
-  box-shadow: 0 10px 28px rgba(79, 70, 229, .22);
-  backdrop-filter: blur(10px);
+  background: transparent;
+  border: none;
+  box-shadow: none;
   cursor: grab; user-select: none;
   transition: transform .3s;
   animation: pet-bob 3.4s ease-in-out infinite;
@@ -1020,7 +1019,6 @@ html.dark .search-input { background: rgba(255, 255, 255, .07); }
 .pet-body:active { cursor: grabbing; }
 .pet-body:hover { transform: scale(1.08); }
 @keyframes pet-bob { 50% { transform: translateY(-5px); } }
-html.dark .pet-body { background: linear-gradient(135deg, rgba(51,65,85,.8), rgba(99,102,241,.4)); }
 
 /* ---------- 卡通桌宠大肥鱼：素材透明动画 ---------- */
 #pet-cartoon { position: relative; width: 100%; height: 100%; overflow: visible; }
