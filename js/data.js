@@ -17,13 +17,12 @@ window.BLOG_DATA = {
     qq: "1444324563",
     wechat: "blue_cat1234",
     icpText: "纯静态 · GitHub Pages 托管",
-    /* 留言板：Giscus（GitHub Discussions 托管，零服务器） */
-    giscus: {
-      repo: "bluecat1444/bluecat1444.github.io",
-      repoId: "R_kgDOWqViRw",
-      category: "Announcements",
-      categoryId: "DIC_kwDOWqViR84DO_42",
-      term: "留言板"
+    /* 留言板：匿名留言墙（云端 JSON 存储，无需登录、无需安装任何应用，填昵称即可留言） */
+    guestbook: {
+      api: "https://api.restful-api.dev/objects",
+      objectId: "ff808181a2289a8e01a2d621aa8a7ce2",
+      maxNick: 16,
+      maxLength: 240
     },
     /* 访问计数：Abacus 免费计数接口（无需注册，失败时自动降级为本地计数） */
     visits: {
@@ -406,7 +405,7 @@ gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.7);
       { date: "2027.01.01", title: "把玻璃擦亮", desc: "调渐变、磨圆角、加壁纸轮播与昼夜切换，顺手把移动端圆盘导航也请进了门。" },
       { date: "2027.01.01", title: "安家 GitHub Pages", desc: "静态页面与本地照片一起推到 bluecat1444.github.io，从此有了一处不用守着服务器的安静角落。" },
       { date: "2027.01.02", title: "大肥鱼入住", desc: "收起照片墙上的小猫，请来素材里那位蓝发洛丽塔少女「大肥鱼」：害羞、嘿嘿、好耶、好困、委屈，五段透明动画抠成桌宠。" },
-      { date: "2027.01.02", title: "留言板上线", desc: "请来 Giscus 把留言寄存进仓库的 GitHub Discussions，又加上访客留痕与小站运行计时——从这天起，来过的人都会留下脚印。" }
+      { date: "2027.01.02", title: "留言板上线", desc: "留言板换成不用登录的匿名留言墙：填个昵称就能留言，留言存在云端，还配上了访客留痕与小站运行计时——从这天起，来过的人都会留下脚印。" }
     ]
   }
 };

@@ -527,7 +527,7 @@
             <p style="font-size:13.5px;line-height:1.9;color:var(--text-soft)">
               这是一个由 WorkBuddy 于 2027 年 1 月 1 日协助编写的纯静态博客：没有数据库，也没有自建后台。
               文字、照片与歌曲主题全部存放在 <code>js/data.js</code>，修改后推送到 GitHub，Pages 会自动更新；
-              留言寄存在仓库的 GitHub Discussions（Giscus），访问计数走公开计数接口，运行时间由浏览器现场计算。
+              留言存在云端匿名留言墙（不用登录，填个昵称就能留），访问计数走公开计数接口，运行时间由浏览器现场计算。
               视觉上致敬了 XinghuisamaBlogs 的毛玻璃与流动壁纸风格，并加上了 Web Audio 合成音乐、移动端圆盘导航与会撒娇吐泡泡的桌宠大肥鱼。
             </p>
             <a class="more-link" href="${esc(D.config.github)}" target="_blank" rel="noopener noreferrer">去 GitHub 看看源码 →</a>
@@ -545,46 +545,17 @@
     return `${os} · ${br}`;
   }
 
-  function mountGiscus() {
-    const box = document.querySelector("[data-giscus]");
-    if (!box) return;
-    const g = D.config.giscus || {};
-    if (!g.repo || !g.repoId) {
-      box.innerHTML = '<p class="page-sub">留言板还没配置 Giscus，请在 js/data.js 里补全 config.giscus。</p>';
-      return;
-    }
-    const dark = () => document.documentElement.classList.contains("dark");
-    const s = document.createElement("script");
-    s.src = "https://giscus.app/client.js";
-    s.async = true;
-    s.crossOrigin = "anonymous";
-    const attrs = {
-      "data-repo": g.repo,
-      "data-repo-id": g.repoId,
-      "data-category": g.category,
-      "data-category-id": g.categoryId,
-      "data-mapping": "specific",
-      "data-term": g.term || "留言板",
-      "data-strict": "1",
-      "data-reactions-enabled": "1",
-      "data-emit-metadata": "0",
-      "data-input-position": "top",
-      "data-theme": dark() ? "dark" : "light",
-      "data-lang": "zh-CN",
-      "data-loading": "lazy"
-    };
-    Object.keys(attrs).forEach((k) => s.setAttribute(k, attrs[k]));
-    box.appendChild(s);
-    window.addEventListener("blog:themechanged", () => {
-      const f = document.querySelector(".giscus iframe");
-      if (f && f.contentWindow) {
-        f.contentWindow.postMessage({ giscus: { setConfig: { theme: dark() ? "dark" : "light" } } }, "https://giscus.app");
-      }
-    });
-  }
-
   function guestbook() {
     const c = D.config;
+    const g = c.guestbook || {};
+    const MAX_NICK = g.maxNick || 16;
+    const MAX_LEN = g.maxLength || 240;
+    const KEY_OWN = "xhblog_gb_own";
+    const KEY_PENDING = "xhblog_gb_pending";
+    const KEY_CACHE = "xhblog_gb_cache";
+    const KEY_LAST = "xhblog_gb_last";
+    const KEY_NICK = "xhblog_gb_nick";
+
     root().innerHTML = `
       <div class="page-title-row">
         <div><span class="en">Guestbook</span><h1 class="page-title">留言板</h1><p class="page-sub">留个爪印再走呀，大肥鱼会记住每一位来过的朋友。</p></div>
@@ -610,12 +581,224 @@
       </div>
       <div class="glass guestbook-card">
         <div class="card-heading"><span>✍️ 留言 · 访客留痕墙</span><span class="dot"></span></div>
-        <p class="page-sub gb-hint">留言保存在站长的 GitHub Discussions 里，会长期保留。登录 GitHub 账号即可发言，每条留言都会带着头像、昵称和时间留在下面，成为你的专属足迹。</p>
-        <div class="giscus-box"><div class="giscus" data-giscus></div></div>
+        <p class="page-sub gb-hint">不用登录、也不用注册，填个昵称就能给大肥鱼留言。每条留言都会带着昵称和时间留在这面墙上，成为你来过的专属脚印。</p>
+        <form class="gb-form" data-gb-form autocomplete="off" novalidate>
+          <div class="gb-row">
+            <input class="gb-input" type="text" data-gb-nick maxlength="${MAX_NICK}" placeholder="你的昵称（必填）" aria-label="昵称">
+            <button class="gb-submit" type="submit" data-gb-submit>留下脚印</button>
+          </div>
+          <textarea class="gb-textarea" data-gb-text maxlength="${MAX_LEN}" rows="3" placeholder="想对大肥鱼说点什么…（${MAX_LEN} 字以内）" aria-label="留言内容"></textarea>
+          <div class="gb-meta"><span data-gb-count>0 / ${MAX_LEN}</span><span data-gb-status>留言存在云端，随时回来看看～</span></div>
+        </form>
+        <div class="gb-list" data-gb-list>
+          <div class="gb-empty">正在把留言捞上来…</div>
+        </div>
       </div>`;
-    mountGiscus();
+
+    const gb = { comments: [], offline: false, busy: false };
+    const form = document.querySelector("[data-gb-form]");
+    const listEl = document.querySelector("[data-gb-list]");
+    const nickEl = form.querySelector("[data-gb-nick]");
+    const textEl = form.querySelector("[data-gb-text]");
+    const btnEl = form.querySelector("[data-gb-submit]");
+    const statusEl = document.querySelector("[data-gb-status]");
+    const countEl = document.querySelector("[data-gb-count]");
+
+    const readLS = (key, fallback) => {
+      try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v == null ? fallback : v; }
+      catch (e) { return fallback; }
+    };
+    const writeLS = (key, val) => { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* ignore */ } };
+    const setStatus = (msg) => { if (statusEl) statusEl.textContent = msg; };
+    const updateCount = () => { if (countEl) countEl.textContent = `${textEl.value.length} / ${MAX_LEN}`; };
+
+    function fmtTime(ts) {
+      const diff = Date.now() - ts;
+      if (diff < 60000) return "刚刚";
+      if (diff < 3600000) return Math.floor(diff / 60000) + " 分钟前";
+      if (diff < 86400000) return Math.floor(diff / 3600000) + " 小时前";
+      if (diff < 86400000 * 7) return Math.floor(diff / 86400000) + " 天前";
+      const d = new Date(ts);
+      const p = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+    function hueOf(nick) {
+      let h = 7;
+      for (const ch of String(nick || "?")) h = (h * 31 + ch.codePointAt(0)) % 360;
+      return h;
+    }
+    function avatarOf(item) {
+      if (item.admin) return "🐟";
+      const first = Array.from(String(item.nick || "").trim())[0] || "?";
+      return first.toUpperCase();
+    }
+
+    function render() {
+      const own = readLS(KEY_OWN, []);
+      const pending = readLS(KEY_PENDING, []);
+      const all = gb.comments.slice();
+      pending.forEach((p) => { if (!all.some((x) => x.id === p.id)) all.push(p); });
+      all.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      if (!all.length) {
+        listEl.innerHTML = '<div class="gb-empty">还没有人留言，来做第一个留下脚印的人吧～</div>';
+        return;
+      }
+      listEl.innerHTML = all.map((item) => {
+        const mine = own.includes(item.id) || pending.some((p) => p.id === item.id);
+        const text = esc(item.text || "").replace(/\n/g, "<br>");
+        return `<article class="gb-item${item.admin ? " gb-admin" : ""}" data-gb-id="${esc(item.id)}">
+          <div class="gb-avatar" style="--h:${hueOf(item.nick)}">${esc(avatarOf(item))}</div>
+          <div class="gb-body">
+            <div class="gb-head">
+              <b class="gb-nick">${esc(item.nick || "匿名")}</b>
+              ${item.admin ? '<span class="gb-tag">站长</span>' : ""}
+              <time class="gb-time">${esc(fmtTime(item.ts || Date.now()))}</time>
+              ${mine && !item.admin ? `<button type="button" class="gb-del" data-gb-del="${esc(item.id)}">删除</button>` : ""}
+            </div>
+            <p class="gb-text">${text}</p>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    async function fetchCloud() {
+      if (!g.api || !g.objectId) throw new Error("guestbook not configured");
+      const res = await fetch(`${g.api}/${encodeURIComponent(g.objectId)}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("http " + res.status);
+      const json = await res.json();
+      const data = (json && json.data) || { v: 1, comments: [] };
+      if (!Array.isArray(data.comments)) data.comments = [];
+      return { name: json.name || "bluecat-guestbook", data };
+    }
+    async function saveCloud(data) {
+      const res = await fetch(`${g.api}/${encodeURIComponent(g.objectId)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "bluecat-guestbook", data })
+      });
+      if (!res.ok) throw new Error("http " + res.status);
+      return res.json();
+    }
+
+    async function flushPending() {
+      let pending = readLS(KEY_PENDING, []);
+      if (!pending.length) return;
+      for (const p of pending.slice()) {
+        try {
+          const obj = await fetchCloud();
+          const list = obj.data.comments.slice();
+          if (!list.some((x) => x.id === p.id)) list.push(p);
+          await saveCloud(Object.assign({}, obj.data, { v: 1, comments: list }));
+          gb.comments = list;
+          pending = pending.filter((x) => x.id !== p.id);
+          writeLS(KEY_PENDING, pending);
+          writeLS(KEY_CACHE, gb.comments);
+        } catch (e) { break; }
+      }
+      if (pending.length) setStatus("本机还有暂时没交上去的留言，下次打开会再试～");
+      else setStatus("留言存在云端，随时回来看看～");
+    }
+
+    async function load() {
+      try {
+        const obj = await fetchCloud();
+        gb.comments = obj.data.comments;
+        gb.offline = false;
+        writeLS(KEY_CACHE, gb.comments);
+        render();
+        await flushPending();
+        render();
+      } catch (e) {
+        gb.offline = true;
+        gb.comments = readLS(KEY_CACHE, []);
+        setStatus("云端这会儿没连上，先显示上次缓存的留言～");
+        render();
+      }
+    }
+
+    async function submit(ev) {
+      ev.preventDefault();
+      if (gb.busy) return;
+      const nick = (nickEl.value || "").trim().replace(/\s+/g, " ");
+      const text = (textEl.value || "").trim();
+      if (!nick) { setStatus("先写个昵称吧～"); nickEl.focus(); return; }
+      if (!text) { setStatus("留言内容还空着呢～"); textEl.focus(); return; }
+      if (nick.length > MAX_NICK) { setStatus(`昵称最多 ${MAX_NICK} 个字～`); nickEl.focus(); return; }
+      if (text.length > MAX_LEN) { setStatus(`留言最多 ${MAX_LEN} 个字～`); textEl.focus(); return; }
+      const last = readLS(KEY_LAST, 0);
+      const wait = 15000 - (Date.now() - last);
+      if (typeof last === "number" && wait > 0) {
+        setStatus(`慢一点，${Math.ceil(wait / 1000)} 秒后再发下一条～`);
+        return;
+      }
+      const item = {
+        id: "c-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        nick, text, ts: Date.now()
+      };
+      gb.busy = true;
+      btnEl.disabled = true;
+      setStatus("正在把脚印按到云端…");
+      let saved = false;
+      try {
+        const obj = await fetchCloud();
+        const list = obj.data.comments.slice();
+        list.push(item);
+        await saveCloud(Object.assign({}, obj.data, { v: 1, comments: list }));
+        gb.comments = list;
+        gb.offline = false;
+        writeLS(KEY_CACHE, gb.comments);
+        saved = true;
+      } catch (e) {
+        const pending = readLS(KEY_PENDING, []);
+        pending.push(item);
+        writeLS(KEY_PENDING, pending);
+        gb.comments.push(item);
+      }
+      const own = readLS(KEY_OWN, []);
+      own.push(item.id);
+      writeLS(KEY_OWN, own);
+      writeLS(KEY_LAST, item.ts);
+      writeLS(KEY_NICK, nick);
+      textEl.value = "";
+      updateCount();
+      gb.busy = false;
+      btnEl.disabled = false;
+      render();
+      setStatus(saved ? "留言成功，谢谢你的脚印 🐾" : "云端没连上，留言先存在本机，下次打开会自动补交～");
+    }
+
+    async function remove(id) {
+      const pending = readLS(KEY_PENDING, []).filter((p) => p.id !== id);
+      writeLS(KEY_PENDING, pending);
+      try {
+        const obj = await fetchCloud();
+        const list = obj.data.comments.filter((x) => x.id !== id);
+        await saveCloud(Object.assign({}, obj.data, { v: 1, comments: list }));
+        gb.comments = list;
+        writeLS(KEY_CACHE, gb.comments);
+        setStatus("已经删掉这条留言啦");
+      } catch (e) {
+        gb.comments = gb.comments.filter((x) => x.id !== id);
+        setStatus("云端没连上，这条留言只在本机隐藏，刷新后可能还在～");
+      }
+      render();
+    }
+
+    form.addEventListener("submit", submit);
+    textEl.addEventListener("input", updateCount);
+    listEl.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-gb-del]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-gb-del");
+      if (!window.confirm("要删掉这条留言吗？")) return;
+      btn.disabled = true;
+      remove(id);
+    });
+    nickEl.value = readLS(KEY_NICK, "");
+    updateCount();
     bindShared();
     if (window.BLOG_UI && window.BLOG_UI.visits) window.BLOG_UI.visits.render();
+    load();
   }
 
   const PAGES = { home, posts, post: postDetail, archive, photowall, music: musicPage, moments, friends, about, guestbook };
