@@ -456,8 +456,9 @@
       if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 6) {
         pMoved = true;
         pet.style.right = "auto"; pet.style.bottom = "auto";
-        const left = Math.max(4, Math.min(window.innerWidth - 88, e.clientX - ox));
-        const top = Math.max(4, Math.min(window.innerHeight - 88, e.clientY - oy));
+        const bw = body.offsetWidth || 100, bh = body.offsetHeight || 106;
+        const left = Math.max(4, Math.min(window.innerWidth - bw - 4, e.clientX - ox));
+        const top = Math.max(4, Math.min(window.innerHeight - bh - 4, e.clientY - oy));
         pet.style.left = left + "px"; pet.style.top = top + "px";
       }
     });

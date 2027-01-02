@@ -1,12 +1,18 @@
 /* ============================================================
  * 桌宠「大肥鱼」：素材里的蓝发洛丽塔少女
- * 5 段透明动画桌宠：害羞 / 嘿嘿 / 好耶 / 好困 / 委屈
- * 动画为抠除黑底的 VP9 透明 WebM，可循环播放
+ * 5 段动作：害羞 / 嘿嘿 / 好耶 / 好困 / 委屈
+ * 素材已抠成透明序列帧（WebP 雪碧图，5 列 × 6 行，每段 30 帧 @10fps），
+ * 用 background-position 逐帧播放，不依赖视频透明通道，所有浏览器都能显示。
  * ============================================================ */
 (function () {
   function init() {
     const mount = document.getElementById("pet-cartoon");
     if (!mount) return;
+
+    const COLS = 5;
+    const ROWS = 6;
+    const FRAMES = 30;
+    const FPS = 10;
 
     const ACTIONS = [
       {
@@ -27,47 +33,69 @@
       },
       {
         id: "wronged", name: "委屈",
-        quotes: ["委屈……明明不是鱼鱼的错。", "再不哄我就要泪流成海了。", "鱼鱼叹气，鱼鱼不说。", "呜……我的小鱼干被谁吃了？"]
+        quotes: ["委屈……明明不是鱼鱼错。", "再不哄我就要泪流成海了。", "鱼鱼叹气，鱼鱼不说。", "呜……我的小鱼干被谁吃了？"]
       }
     ];
+    ACTIONS.forEach((a) => { a.src = "assets/pet/" + a.id + ".webp"; });
 
-    const clips = {};
-    ACTIONS.forEach((a) => {
-      const v = document.createElement("video");
-      v.className = "df-clip clip-" + a.id;
-      v.muted = true;
-      v.defaultMuted = true;
-      v.loop = true;
-      v.playsInline = true;
-      v.setAttribute("muted", "");
-      v.setAttribute("playsinline", "");
-      v.setAttribute("aria-hidden", "true");
-      v.preload = "none";
-      v.src = "assets/pet/" + a.id + ".webm";
-      mount.appendChild(v);
-      clips[a.id] = v;
-    });
+    // 雪碧图容器
+    const sprite = document.createElement("div");
+    sprite.className = "df-sprite";
+    sprite.setAttribute("aria-hidden", "true");
+    mount.appendChild(sprite);
 
     const say = (text) => window.BLOG_UI && window.BLOG_UI.petSay && window.BLOG_UI.petSay(text);
 
-    let current = -1;
-    let autoTimer = null;
+    // 预加载（当前动作立即加载，其余空闲时悄悄缓存）
+    const cache = {};
+    function preload(action) {
+      if (cache[action.id]) return cache[action.id];
+      const img = new Image();
+      img.decoding = "async";
+      img.src = action.src;
+      cache[action.id] = img;
+      return img;
+    }
+
+    let current = -1;      // 当前动作下标
+    let frame = 0;         // 当前帧
+    let lastTs = 0;        // 上一帧时间戳
+
+    function paint() {
+      const col = frame % COLS;
+      const row = Math.floor(frame / COLS) % ROWS;
+      sprite.style.backgroundPosition =
+        (COLS > 1 ? (col * 100) / (COLS - 1) : 0).toFixed(2) + "% " +
+        (ROWS > 1 ? (row * 100) / (ROWS - 1) : 0).toFixed(2) + "%";
+    }
+
+    function tick(ts) {
+      window.requestAnimationFrame(tick);
+      if (current < 0 || document.hidden) return;
+      if (!lastTs) lastTs = ts;
+      const step = 1000 / FPS;
+      if (ts - lastTs >= step) {
+        // 卡顿/切后台回来时不要连跳多帧
+        const adv = Math.min(3, Math.floor((ts - lastTs) / step));
+        lastTs += adv * step;
+        frame = (frame + adv) % FRAMES;
+        paint();
+      }
+    }
 
     function perform(action, withQuote) {
+      const idx = ACTIONS.indexOf(action);
+      if (idx < 0) return;
+      const changed = idx !== current;
+      current = idx;
       mount.setAttribute("class", "df-pet act-" + action.id);
-      current = ACTIONS.indexOf(action);
-
-      Object.keys(clips).forEach((id) => { if (id !== action.id) clips[id].pause(); });
-      const v = clips[action.id];
-      if (v) {
-        if (v.preload !== "auto") v.preload = "auto";
-        try {
-          v.currentTime = 0;
-          const p = v.play();
-          if (p && p.catch) p.catch(() => {});
-        } catch (e) { /* 视频还没就绪时忽略 */ }
+      preload(action);
+      sprite.style.backgroundImage = 'url("' + action.src + '")';
+      if (changed) {
+        frame = 0;
+        lastTs = 0;
+        paint();
       }
-
       if (withQuote) {
         const q = action.quotes[Math.floor(Math.random() * action.quotes.length)];
         say(q);
@@ -80,12 +108,13 @@
       return ACTIONS[idx];
     }
 
+    let autoTimer = null;
     function startAuto() {
       clearInterval(autoTimer);
       autoTimer = setInterval(() => {
         if (document.hidden) return;
         perform(randomAction(current), Math.random() < 0.45);
-      }, 4800);
+      }, 5200);
     }
 
     window.BLOG_PET = {
@@ -105,8 +134,15 @@
     };
 
     perform(ACTIONS[0], false);
+    paint();
+    window.requestAnimationFrame(tick);
     startAuto();
+
+    // 空闲时预加载其余动作，切换时零等待
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1200));
+    idle(() => { ACTIONS.forEach((a) => preload(a)); });
   }
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
