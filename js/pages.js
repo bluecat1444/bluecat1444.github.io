@@ -426,9 +426,7 @@
             <div class="card-heading"><span>🎼 播放列表</span><span class="dot"></span></div>
             <div class="track-list" data-track-list>
               ${D.tracks.map((t, i) => `<button type="button" class="theme-chip ${i === 0 ? "active" : ""}" data-track-row="${i}" data-pick-track="${i}">
-                <span class="emoji">${t.mood}</span>
-                <span class="track-meta"><span class="track-name">${esc(t.title)}</span><span class="track-artist">${esc(t.artist)}${t.synth ? " · 实时合成" : ""}</span></span>
-                <span class="track-time">${esc(t.duration)}</span>
+                <span class="emoji">${t.mood}</span><span class="track-name">${esc(t.title)}</span><span class="track-time">${esc(t.duration)}</span>
               </button>`).join("")}
             </div>
             <p class="page-sub" style="font-size:12px;margin-top:14px">点击播放后才会启动音频，不会自动打扰你；列表可以上下滑动选歌。</p>

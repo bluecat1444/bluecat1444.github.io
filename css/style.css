@@ -701,10 +701,10 @@ html.dark .theme-chip { background: rgba(255, 255, 255, .06); }
 }
 .theme-chip .emoji { font-size: 18px; }
 
-/* ---------- 播放列表：限高可上下滑动 ---------- */
+/* ---------- 播放列表：限高可上下滑动（单行样式与原布局一致） ---------- */
 .track-list {
   position: relative;
-  max-height: 286px;
+  max-height: 164px;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -719,22 +719,16 @@ html.dark .theme-chip { background: rgba(255, 255, 255, .06); }
 .track-list .theme-chip {
   width: 100%;
   text-align: left;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   flex-shrink: 0;
 }
 .track-list .theme-chip:last-child { margin-bottom: 0; }
-.track-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .track-name {
-  display: block;
-  font-size: 12.5px; font-weight: 800;
+  flex: 1; min-width: 0;
+  text-align: left;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.track-artist {
-  display: block;
-  font-size: 10.5px; font-weight: 600; opacity: .58;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.track-time { flex-shrink: 0; opacity: .6; font-size: 11px; font-weight: 600; }
+.track-time { flex-shrink: 0; opacity: .6; font-family: var(--font-sans); font-size: 11px; }
 
 .mode-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
 .switch {
