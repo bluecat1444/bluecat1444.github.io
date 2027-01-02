@@ -109,7 +109,7 @@
         <a class="theme-chip" href="photowall.html"><span class="emoji">🖼️</span>照片墙</a>
         <a class="theme-chip" href="friends.html"><span class="emoji">🔗</span>交换友链</a>
       </div>
-      <p class="page-sub" style="margin-top:14px;font-size:12px">提示：右下角的丧彪可以拖动，点一下会打盹、翻肚皮或抬爪警告~</p>
+      <p class="page-sub" style="margin-top:14px;font-size:12px">提示：右下角的大肥鱼可以拖动，点一下会害羞、嘿嘿、好耶、好困或委屈~</p>
     </div>`;
   }
 
@@ -422,7 +422,7 @@
     const tags = ["全部", ...Array.from(new Set(D.moments.map((m) => m.tag)))];
     root().innerHTML = `
       <div class="page-title-row">
-        <div><span class="en">Moments</span><h1 class="page-title">云端说说</h1><p class="page-sub">代码、猫与生活里的小小碎片。</p></div>
+        <div><span class="en">Moments</span><h1 class="page-title">云端说说</h1><p class="page-sub">代码、小鱼干与生活里的小小碎片。</p></div>
       </div>
       <div class="filter-bar" id="moment-filters">
         ${tags.map((t, i) => `<button type="button" class="filter-chip ${i === 0 ? "active" : ""}" data-mtag="${esc(t)}">${esc(t)}</button>`).join("")}
@@ -499,7 +499,7 @@
             <p style="font-size:13.5px;line-height:1.9;color:var(--text-soft)">
               这是一个由 WorkBuddy 于 2027 年 1 月 1 日协助编写的纯静态博客：没有数据库、没有后台、没有第三方统计。
               全部内容存放在 <code>js/data.js</code>，修改后推送到 GitHub，Pages 会自动更新。
-              视觉上致敬了 XinghuisamaBlogs 的毛玻璃与流动壁纸风格，并加上了 Web Audio 合成音乐、移动端圆盘导航与会做动作的桌宠丧彪。
+              视觉上致敬了 XinghuisamaBlogs 的毛玻璃与流动壁纸风格，并加上了 Web Audio 合成音乐、移动端圆盘导航与会撒娇吐泡泡的桌宠大肥鱼。
             </p>
             <a class="more-link" href="${esc(D.config.github)}" target="_blank" rel="noopener noreferrer">去 GitHub 看看源码 →</a>
           </div>

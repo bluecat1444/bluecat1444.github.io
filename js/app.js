@@ -118,7 +118,7 @@
     overlay.appendChild(wheel);
     document.body.appendChild(overlay);
 
-    // 桌宠丧彪
+    // 桌宠大肥鱼
     const pet = document.createElement("div");
     pet.className = "pet-widget";
     pet.id = "pet-widget";
@@ -129,7 +129,7 @@
       pet.style.left = savedPos.left + "px";
       pet.style.top = savedPos.top + "px";
     }
-    pet.innerHTML = `<div class="pet-bubble" id="pet-bubble"></div><div class="pet-body" id="pet-body" title="点我一下，丧彪可能抬爪~"><div id="pet-cartoon"></div></div>`;
+    pet.innerHTML = `<div class="pet-bubble" id="pet-bubble"></div><div class="pet-body" id="pet-body" title="点我一下，大肥鱼会害羞或者吐泡泡~"><div id="pet-cartoon"></div></div>`;
     document.body.appendChild(pet);
 
     // 回顶按钮
@@ -166,7 +166,7 @@
         <span class="badge">✨ 纯静态 HTML/CSS/JS</span>
         <span class="badge">🪟 Glassmorphism</span>
         <span class="badge">📦 GitHub Pages</span>
-        <span class="badge">🐾 丧彪常驻</span>
+        <span class="badge">🐟 大肥鱼常驻</span>
       </div>
       <div>© ${new Date().getFullYear()} ${esc(CFG.author)} · ${esc(CFG.icpText)} · 建于 ${esc(CFG.buildDate)}</div>
       <div style="margin-top:6px"><a href="${esc(CFG.github)}" target="_blank" rel="noopener noreferrer">GitHub</a> · 灵感来自 XinghuisamaBlogs</div>`;
@@ -441,7 +441,7 @@
       bubbleTimer = setTimeout(() => bubble.classList.remove("show"), 3200);
     }
     window.BLOG_UI.petSay = say;
-    setTimeout(() => say("……瞥了你一眼，继续晒太阳。"), 1400);
+    setTimeout(() => say("咕噜……大肥鱼游过来啦，点我试试～"), 1400);
 
     let pDown = false, pMoved = false, sx = 0, sy = 0, ox = 0, oy = 0;
     body.addEventListener("pointerdown", (e) => {
@@ -456,8 +456,8 @@
       if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 6) {
         pMoved = true;
         pet.style.right = "auto"; pet.style.bottom = "auto";
-        const left = Math.max(4, Math.min(window.innerWidth - 70, e.clientX - ox));
-        const top = Math.max(4, Math.min(window.innerHeight - 70, e.clientY - oy));
+        const left = Math.max(4, Math.min(window.innerWidth - 88, e.clientX - ox));
+        const top = Math.max(4, Math.min(window.innerHeight - 88, e.clientY - oy));
         pet.style.left = left + "px"; pet.style.top = top + "px";
       }
     });

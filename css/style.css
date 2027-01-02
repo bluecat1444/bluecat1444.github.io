@@ -1007,7 +1007,7 @@ html.dark .search-input { background: rgba(255, 255, 255, .07); }
 }
 .pet-bubble.show { opacity: 1; transform: none; }
 .pet-body {
-  width: 78px; height: 78px; border-radius: 50%;
+  width: 92px; height: 92px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   background: linear-gradient(135deg, rgba(255,255,255,.72), rgba(224,231,255,.5));
   border: 1px solid rgba(255, 255, 255, .8);
@@ -1022,79 +1022,131 @@ html.dark .search-input { background: rgba(255, 255, 255, .07); }
 @keyframes pet-bob { 50% { transform: translateY(-5px); } }
 html.dark .pet-body { background: linear-gradient(135deg, rgba(51,65,85,.8), rgba(99,102,241,.4)); }
 
-/* ---------- 卡通桌宠丧彪：动作与表情 ---------- */
-#pet-cartoon, .sb-svg { width: 100%; height: 100%; overflow: visible; }
-.sb-svg g, .sb-svg path, .sb-svg ellipse {
+/* ---------- 卡通桌宠大肥鱼：动作与表情 ---------- */
+#pet-cartoon, .df-svg { width: 100%; height: 100%; overflow: visible; }
+.df-svg {
+  filter: drop-shadow(0 3px 5px rgba(47, 86, 180, .22));
+}
+.df-svg g, .df-svg path, .df-svg ellipse, .df-svg circle, .df-svg rect {
   transform-box: fill-box;
   transform-origin: center;
 }
-.sb-eyes, .sb-prop, .sb-spikes, .sb-claws { visibility: hidden; }
-.sb-eyes-open { visibility: visible; }
-.sb-body { animation: sb-breathe 2.8s ease-in-out infinite; }
-.sb-tail { animation: sb-tail 2.4s ease-in-out infinite; }
-.sb-tail-tip { animation: sb-tail 2.4s ease-in-out infinite .15s; }
-.sb-sun { animation: sb-sun 12s linear infinite; }
-@keyframes sb-breathe { 50% { transform: scale(1.035, .975); } }
-@keyframes sb-tail { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(12deg); } }
-@keyframes sb-sun { to { transform: rotate(360deg); } }
+.df-wrap { transform-box: view-box; transform-origin: 60px 110px; transform: scale(.94); }
+.df-eyes, .df-mouth, .df-prop, .df-arms { visibility: hidden; }
+.df-eyes-open, .df-mouth-smile, .df-arms-down { visibility: visible; }
 
-/* 打盹 */
-.act-nap .sb-eyes-open { visibility: hidden; }
-.act-nap .sb-eyes-shut, .act-nap .sb-zzz { visibility: visible; }
-.act-nap .sb-body { animation: sb-breathe 3.8s ease-in-out infinite; }
-.act-nap .sb-cat { transform: translateY(4px) scale(1.02, .94); }
-.act-nap .sb-tail { animation-duration: 4.5s; }
-.act-nap .sb-zzz { animation: sb-float 2.6s ease-in-out infinite; }
-@keyframes sb-float { 0%,100% { transform: translateY(2px); opacity: .55; } 50% { transform: translateY(-5px); opacity: 1; } }
+/* 待机动画：轻轻浮、鱼鳍扇动、长发与尾巴摇摆、眨眼 */
+.df-char { animation: df-bob 3.4s ease-in-out infinite; }
+.df-hair-back, .df-sidelock { animation: df-hair 4.4s ease-in-out infinite; }
+.df-tail { animation: df-tail 2.8s ease-in-out infinite; }
+.df-fin-l { animation: df-fin 2.6s ease-in-out infinite; }
+.df-fin-r { animation: df-fin 2.6s ease-in-out infinite reverse; }
+.df-eyes-open { animation: df-blink 4.8s infinite; }
+.df-shadow { animation: df-shadow 3.4s ease-in-out infinite; }
 
-/* 眯眼装看不见 */
-.act-ignore .sb-eyes-open { visibility: hidden; }
-.act-ignore .sb-eyes-squint, .act-ignore .sb-dots { visibility: visible; }
-.act-ignore .sb-head { animation: sb-look-away 3s ease-in-out infinite; }
-.act-ignore .sb-dots { animation: sb-float 3s ease-in-out infinite; }
-@keyframes sb-look-away { 0%,100% { transform: rotate(0); } 50% { transform: rotate(7deg) translateX(2px); } }
+@keyframes df-bob { 50% { transform: translateY(-3px); } }
+@keyframes df-shadow { 50% { transform: scaleX(.88); opacity: .1; } }
+@keyframes df-hair { 0%, 100% { transform: skewX(-2.2deg); } 50% { transform: skewX(2.2deg); } }
+@keyframes df-tail { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
+@keyframes df-fin { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(8deg); } }
+@keyframes df-blink { 0%, 91%, 100% { transform: scaleY(1); } 94%, 96% { transform: scaleY(.1); } }
+@keyframes df-float { 0%, 100% { transform: translateY(2px); opacity: .55; } 50% { transform: translateY(-5px); opacity: 1; } }
+@keyframes df-sticker { 0%, 100% { transform: rotate(-4deg) scale(1); } 50% { transform: rotate(-4deg) scale(1.1); } }
+@keyframes df-twinkle { 0%, 100% { transform: scale(.85) rotate(-6deg); opacity: .7; } 50% { transform: scale(1.12) rotate(6deg); opacity: 1; } }
 
-/* 抬爪警告 */
-.act-swipe .sb-eyes-open { visibility: hidden; }
-.act-swipe .sb-eyes-wide, .act-swipe .sb-claws, .act-swipe .sb-alert { visibility: visible; }
-.act-swipe .sb-paw-right { animation: sb-swipe .75s cubic-bezier(.2,.9,.2,1.3) 2; }
-.act-swipe .sb-alert { animation: sb-pop .7s ease-in-out 2; }
-@keyframes sb-swipe {
-  0%,100% { transform: translateY(0) rotate(0); }
-  35% { transform: translate(6px, -16px) rotate(-38deg); }
-  65% { transform: translate(-4px, -8px) rotate(14deg); }
+/* 害羞 */
+.act-shy .df-eyes-open { visibility: hidden; }
+.act-shy .df-eyes-happy, .act-shy .df-mouth-shy, .act-shy .df-arms-clasp,
+.act-shy .df-hearts, .act-shy .df-sticker-shy { visibility: visible; }
+.act-shy .df-char { animation: df-sway 2.4s ease-in-out infinite; }
+.act-shy .df-blush { animation: df-blush 1.6s ease-in-out infinite; }
+.act-shy .df-sidelock-l { animation: df-sway-l 2.4s ease-in-out infinite; }
+.act-shy .df-sidelock-r { animation: df-sway-r 2.4s ease-in-out infinite; }
+.act-shy .df-hearts { animation: df-float 2.2s ease-in-out infinite; }
+.act-shy .df-sticker-shy { animation: df-sticker 1.5s ease-in-out infinite; }
+@keyframes df-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes df-sway-l { 0%, 100% { transform: rotate(3deg); } 50% { transform: rotate(-3deg); } }
+@keyframes df-sway-r { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes df-blush { 50% { opacity: .9; transform: scale(1.15); } }
+
+/* 嘿嘿 */
+.act-hehe .df-eyes-open { visibility: hidden; }
+.act-hehe .df-eyes-happy, .act-hehe .df-mouth-open, .act-hehe .df-arms-down,
+.act-hehe .df-hearts, .act-hehe .df-sparkles, .act-hehe .df-sticker-hehe { visibility: visible; }
+.act-hehe .df-char { animation: df-bounce .95s ease-in-out infinite; }
+.act-hehe .df-sparkles { animation: df-twinkle 1.2s ease-in-out infinite; }
+.act-hehe .df-hearts { animation: df-float 1.8s ease-in-out infinite; }
+.act-hehe .df-sticker-hehe { animation: df-sticker .95s ease-in-out infinite; }
+@keyframes df-bounce {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  35% { transform: translateY(-6px) scale(.98, 1.03); }
+  70% { transform: translateY(0) scale(1.02, .97); }
 }
-@keyframes sb-pop { 0%,100% { transform: scale(.7); opacity: .6; } 45% { transform: scale(1.25); opacity: 1; } }
 
-/* 翻肚皮 */
-.act-belly .sb-eyes-open { visibility: hidden; }
-.act-belly .sb-eyes-shut, .act-belly .sb-hearts { visibility: visible; }
-.act-belly .sb-cat { animation: sb-roll 3s ease-in-out infinite; }
-.act-belly .sb-paw-left { transform: rotate(-28deg) translate(-3px, -4px); }
-.act-belly .sb-paw-right { transform: rotate(28deg) translate(3px, -4px); }
-.act-belly .sb-hearts { animation: sb-float 2.2s ease-in-out infinite; }
-@keyframes sb-roll { 0%,100% { transform: rotate(-14deg) translateY(2px); } 50% { transform: rotate(-30deg) translateY(5px); } }
+/* 好耶 */
+.act-yay .df-eyes-open { visibility: hidden; }
+.act-yay .df-eyes-happy, .act-yay .df-mouth-open, .act-yay .df-arms-up,
+.act-yay .df-sparkles, .act-yay .df-confetti, .act-yay .df-sticker-yay { visibility: visible; }
+.act-yay .df-char { animation: df-jump .82s cubic-bezier(.3, .8, .4, 1) infinite; }
+.act-yay .df-sparkles { animation: df-twinkle .9s ease-in-out infinite; }
+.act-yay .df-confetti { animation: df-float 1.4s ease-in-out infinite; }
+.act-yay .df-sticker-yay { animation: df-sticker .82s ease-in-out infinite; }
+@keyframes df-jump {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  42% { transform: translateY(-9px) rotate(-3deg); }
+  70% { transform: translateY(-1px) rotate(2deg); }
+}
 
-/* 炸毛 */
-.act-startle .sb-eyes-open { visibility: hidden; }
-.act-startle .sb-eyes-wide, .act-startle .sb-spikes, .act-startle .sb-alert { visibility: visible; }
-.act-startle .sb-cat { animation: sb-shake .45s ease-in-out 3; }
-.act-startle .sb-ear { transform: scale(1.18) translateY(-2px); }
-.act-startle .sb-alert { animation: sb-pop .45s ease-in-out 3; }
-@keyframes sb-shake { 0%,100% { transform: translateX(0) scale(1.06); } 25% { transform: translateX(-3px) scale(1.1); } 75% { transform: translateX(3px) scale(1.1); } }
+/* 好困 */
+.act-sleepy .df-eyes-open { visibility: hidden; }
+.act-sleepy .df-eyes-sleepy, .act-sleepy .df-mouth-yawn, .act-sleepy .df-zzz, .act-sleepy .df-sticker-sleepy { visibility: visible; }
+.act-sleepy .df-char { animation: df-doze 3.8s ease-in-out infinite; }
+.act-sleepy .df-zzz { animation: df-float 2.8s ease-in-out infinite; }
+.act-sleepy .df-sticker-sleepy { animation: df-sticker 3.2s ease-in-out infinite; }
+@keyframes df-doze {
+  0%, 100% { transform: rotate(-3deg) translateY(2px); }
+  50% { transform: rotate(3deg) translateY(4px); }
+}
 
-/* 盯小鱼干 */
-.act-snack .sb-eyes-open { visibility: hidden; }
-.act-snack .sb-eyes-wide, .act-snack .sb-fish { visibility: visible; }
-.act-snack .sb-head { animation: sb-sniff 1.5s ease-in-out infinite; }
-.act-snack .sb-fish { animation: sb-float 1.6s ease-in-out infinite; }
-.act-snack .sb-tail { animation-duration: .9s; }
-@keyframes sb-sniff { 0%,100% { transform: rotate(0); } 50% { transform: rotate(9deg) translate(2px, 3px); } }
+/* 委屈 */
+.act-wronged .df-eyes-open { visibility: hidden; }
+.act-wronged .df-eyes-teary, .act-wronged .df-mouth-pout, .act-wronged .df-arms-clasp,
+.act-wronged .df-tears, .act-wronged .df-sticker-wronged { visibility: visible; }
+.act-wronged .df-char { animation: df-tremble .3s ease-in-out infinite; }
+.act-wronged .df-tears { animation: df-tear-drop 1.1s ease-in-out infinite; }
+.act-wronged .df-fin { animation: df-fin-droop 1.8s ease-in-out infinite; }
+.act-wronged .df-sticker-wronged { animation: df-sticker 1.4s ease-in-out infinite; }
+@keyframes df-tremble { 0%, 100% { transform: translateX(-1.2px); } 50% { transform: translateX(1.2px); } }
+@keyframes df-tear-drop {
+  0% { transform: translateY(-2px); opacity: .55; }
+  50% { transform: translateY(2px); opacity: 1; }
+  100% { transform: translateY(4px); opacity: .35; }
+}
+@keyframes df-fin-droop { 0%, 100% { transform: rotate(8deg) translateY(1px); } 50% { transform: rotate(14deg) translateY(2px); } }
 
-/* 巡视地砖 */
-.act-patrol .sb-cat { animation: sb-walk 1.8s ease-in-out infinite; }
-.act-patrol .sb-tail { animation-duration: 1.1s; }
-@keyframes sb-walk { 0%,100% { transform: translateX(-4px) rotate(-2deg); } 50% { transform: translateX(4px) rotate(2deg); } }
+/* 吐泡泡 */
+.act-bubble .df-bubbles, .act-bubble .df-sticker-bubble { visibility: visible; }
+.act-bubble .df-char { animation: df-bob 2.2s ease-in-out infinite; }
+.act-bubble .df-bubbles { animation: df-bubble-rise 2.4s ease-out infinite; }
+.act-bubble .df-sticker-bubble { animation: df-sticker 1.6s ease-in-out infinite; }
+@keyframes df-bubble-rise {
+  0% { transform: translateY(6px) scale(.9); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateY(-16px) scale(1.05); opacity: 0; }
+}
+
+/* 游呀游 */
+.act-swim .df-mouth-smile { visibility: hidden; }
+.act-swim .df-mouth-open, .act-swim .df-bubbles, .act-swim .df-sticker-swim { visibility: visible; }
+.act-swim .df-char { animation: df-swim 2.2s ease-in-out infinite; }
+.act-swim .df-tail { animation-duration: .7s; }
+.act-swim .df-fin-l, .act-swim .df-fin-r { animation-duration: 1.1s; }
+.act-swim .df-bubbles { animation: df-bubble-rise 1.8s ease-out infinite; }
+.act-swim .df-sticker-swim { animation: df-sticker 2s ease-in-out infinite; }
+@keyframes df-swim {
+  0%, 100% { transform: translateX(-5px) rotate(-6deg) translateY(1px); }
+  50% { transform: translateX(5px) rotate(6deg) translateY(-1px); }
+}
 
 #toast-container {
   position: fixed; top: calc(var(--nav-h) + 16px); left: 50%;
@@ -1113,7 +1165,7 @@ html.dark .pet-body { background: linear-gradient(135deg, rgba(51,65,85,.8), rgb
 @keyframes toast-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
 
 .back-top {
-  position: fixed; right: 22px; bottom: 96px; z-index: 55;
+  position: fixed; right: 48px; bottom: 126px; z-index: 55;
   width: 40px; height: 40px; border-radius: 50%;
   border: 1px solid var(--glass-border);
   background: var(--glass-bg); color: var(--text);
@@ -1168,6 +1220,7 @@ html.dark .pet-body { background: linear-gradient(135deg, rgba(51,65,85,.8), rgb
   .article-cover { height: 180px; }
   .radial-wheel { width: 300px; height: 300px; }
   .pet-widget { right: 12px; bottom: 12px; }
-  .back-top { right: 14px; bottom: 84px; }
+  .pet-body { width: 84px; height: 84px; }
+  .back-top { right: 34px; bottom: 106px; }
   .grid-12 { gap: 16px; }
 }

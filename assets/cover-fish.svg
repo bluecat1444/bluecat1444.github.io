@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#5b9cf5"/><stop offset="55%" stop-color="#4f7fe0"/><stop offset="100%" stop-color="#a9d4ff"/>
+  </linearGradient>
+  <filter id="soft"><feGaussianBlur stdDeviation="26"/></filter>
+</defs>
+<rect width="800" height="450" fill="url(#g)"/>
+<circle cx="150" cy="100" r="120" fill="#fff" opacity="0.16" filter="url(#soft)"/>
+<circle cx="690" cy="380" r="150" fill="#fff" opacity="0.14" filter="url(#soft)"/>
+<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+  <ellipse cx="410" cy="240" rx="98" ry="62" stroke-width="7"/>
+  <path d="M500 240 L566 196 L552 240 L566 284 Z" stroke-width="7"/>
+  <path d="M372 182 C392 152 436 150 456 180" stroke-width="7"/>
+  <path d="M372 286 C394 306 434 306 454 286" stroke-width="5" opacity="0.6"/>
+  <path d="M356 204 C370 226 370 254 354 276" stroke-width="5" opacity="0.75"/>
+  <circle cx="346" cy="218" r="8" fill="#fff" stroke="none"/>
+  <circle cx="290" cy="150" r="15" stroke-width="6"/>
+  <circle cx="248" cy="112" r="9" stroke-width="5"/>
+  <circle cx="218" cy="82" r="5" stroke-width="4"/>
+</g>
+</svg>
