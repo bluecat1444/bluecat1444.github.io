@@ -50,10 +50,10 @@
       <div>
         <div class="card-heading"><span>🎵 云端留声机</span><span class="dot"></span></div>
         <div class="music-main">
-          <div class="music-disc" data-disc><span>${t.mood}</span></div>
+          <div class="music-disc" data-disc><img class="disc-cover" data-disc-cover alt="" hidden><span data-disc-emoji>${t.mood}</span></div>
           <div>
             <div class="music-title" data-title>${esc(t.title)}</div>
-            <div class="music-artist" data-artist>${esc(t.artist)} · 实时合成</div>
+            <div class="music-artist" data-artist>${esc(t.artist)}${t.synth ? " · 实时合成" : ""}</div>
           </div>
         </div>
         <div class="music-progress"><i data-progress></i></div>
@@ -192,6 +192,8 @@
     const mCard = document.querySelector("[data-music-card]");
     if (mCard) {
       const disc = mCard.querySelector("[data-disc]");
+      const discCover = mCard.querySelector("[data-disc-cover]");
+      const discEmoji = mCard.querySelector("[data-disc-emoji]");
       const title = mCard.querySelector("[data-title]");
       const artist = mCard.querySelector("[data-artist]");
       const prog = mCard.querySelector("[data-progress]");
@@ -201,19 +203,41 @@
       mCard.querySelector("[data-prev]").addEventListener("click", () => ui.music.prev());
       mCard.querySelector("[data-next]").addEventListener("click", () => ui.music.next());
       toggle.addEventListener("click", () => ui.music.toggle());
+      let lastTrackIdx = -1;
       ui.music.onUpdate((s) => {
+        const t = s.track;
         disc.classList.toggle("playing", s.playing);
-        disc.querySelector("span").textContent = s.track.mood;
-        title.textContent = s.track.title;
-        artist.textContent = s.track.artist + " · 实时合成";
-        duration.textContent = s.track.duration;
+        // 有封面用封面唱片，合成曲用渐变 + emoji
+        if (t.cover) {
+          if (discCover.getAttribute("src") !== t.cover) discCover.src = t.cover;
+          discCover.hidden = false;
+          discEmoji.style.display = "none";
+        } else {
+          discCover.hidden = true;
+          discEmoji.style.display = "";
+          discEmoji.textContent = t.mood;
+        }
+        title.textContent = t.title;
+        artist.textContent = t.artist + (t.synth ? " · 实时合成" : "");
+        const total = s.total || parse(t.duration);
         elapsed.textContent = fmt(Math.floor(s.elapsed));
-        const total = parse(s.track.duration);
-        prog.style.width = (s.elapsed / total * 100).toFixed(1) + "%";
+        duration.textContent = fmt(Math.floor(total));
+        prog.style.width = Math.min(100, s.elapsed / total * 100).toFixed(1) + "%";
         toggle.textContent = s.playing ? "⏸" : "▶";
         document.querySelectorAll("[data-track-row]").forEach((row) => {
           row.classList.toggle("active", Number(row.dataset.trackRow) === s.index);
         });
+        // 切歌时让列表里的当前项滚进可视区域（只滚列表，不动页面）
+        if (s.index !== lastTrackIdx) {
+          lastTrackIdx = s.index;
+          const row = document.querySelector('[data-track-row="' + s.index + '"]');
+          const list = row && row.closest(".track-list");
+          if (list) {
+            const rt = row.offsetTop, rb = rt + row.offsetHeight;
+            if (rt < list.scrollTop) list.scrollTop = rt - 8;
+            else if (rb > list.scrollTop + list.clientHeight) list.scrollTop = rb - list.clientHeight + 8;
+          }
+        }
       });
     }
   }
@@ -393,17 +417,21 @@
   function musicPage() {
     root().innerHTML = `
       <div class="page-title-row">
-        <div><span class="en">Music</span><h1 class="page-title">云端留声机</h1><p class="page-sub">不依赖第三方接口，由浏览器实时合成的轻柔氛围音。</p></div>
+        <div><span class="en">Music</span><h1 class="page-title">云端留声机</h1><p class="page-sub">几首收藏的歌，加上浏览器实时合成的轻柔氛围音。</p></div>
       </div>
       <div class="grid-12">
         <div class="col-7">${musicCard(false)}</div>
         <div class="col-5">
           <div class="glass about-card">
             <div class="card-heading"><span>🎼 播放列表</span><span class="dot"></span></div>
-            ${D.tracks.map((t, i) => `<button type="button" class="theme-chip ${i === 0 ? "active" : ""}" data-track-row="${i}" style="width:100%;margin-bottom:10px" data-pick-track="${i}">
-              <span class="emoji">${t.mood}</span><span style="flex:1;text-align:left">${esc(t.title)}</span><span style="opacity:.6">${esc(t.duration)}</span>
-            </button>`).join("")}
-            <p class="page-sub" style="font-size:12px;margin-top:14px">点击播放后才会启动音频，不会自动打扰你。</p>
+            <div class="track-list" data-track-list>
+              ${D.tracks.map((t, i) => `<button type="button" class="theme-chip ${i === 0 ? "active" : ""}" data-track-row="${i}" data-pick-track="${i}">
+                <span class="emoji">${t.mood}</span>
+                <span class="track-meta"><span class="track-name">${esc(t.title)}</span><span class="track-artist">${esc(t.artist)}${t.synth ? " · 实时合成" : ""}</span></span>
+                <span class="track-time">${esc(t.duration)}</span>
+              </button>`).join("")}
+            </div>
+            <p class="page-sub" style="font-size:12px;margin-top:14px">点击播放后才会启动音频，不会自动打扰你；列表可以上下滑动选歌。</p>
           </div>
         </div>
         <div class="col-12"><div class="glass about-card">

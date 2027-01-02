@@ -79,11 +79,15 @@ window.BLOG_DATA = {
     "鱼尾巴一摆，烦恼拜拜。"
   ],
 
-  /* 音乐：使用浏览器 Web Audio 实时合成轻柔氛围音，不依赖外部音频文件 */
+  /* 音乐：4 首收藏的真实曲目（MP3）+ 3 首浏览器 Web Audio 实时合成的氛围音 */
   tracks: [
-    { id: 1, title: "云端慢摇", artist: "Browser Synth", duration: "03:20", scale: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25], tempo: 620, mood: "☁️" },
-    { id: 2, title: "樱花落下的速度", artist: "Browser Synth", duration: "04:08", scale: [293.66, 329.63, 369.99, 440.00, 493.88, 587.33], tempo: 760, mood: "🌸" },
-    { id: 3, title: "深夜的台灯", artist: "Browser Synth", duration: "03:45", scale: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00], tempo: 540, mood: "🌙" }
+    { id: 1, title: "多远都要在一起", artist: "G.E.M. 邓紫棋", duration: "03:38", mood: "💜", cover: "assets/music/cover-duoyuan.jpg", src: "assets/music/duoyuan.mp3" },
+    { id: 2, title: "What U Do (New Ver.)", artist: "Wild Culture & Shel Bee", duration: "02:22", mood: "🪩", cover: "assets/music/cover-whatudo.jpg", src: "assets/music/whatudo.mp3" },
+    { id: 3, title: "特别的人", artist: "方大同", duration: "04:19", mood: "🌹", cover: "assets/music/cover-tebie.jpg", src: "assets/music/tebie.mp3" },
+    { id: 4, title: "凄美地", artist: "郭顶", duration: "04:11", mood: "🌊", cover: "assets/music/cover-qimeidi.jpg", src: "assets/music/qimeidi.mp3" },
+    { id: 5, title: "云端慢摇", artist: "Browser Synth", duration: "03:20", synth: true, scale: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25], tempo: 620, mood: "☁️" },
+    { id: 6, title: "樱花落下的速度", artist: "Browser Synth", duration: "04:08", synth: true, scale: [293.66, 329.63, 369.99, 440.00, 493.88, 587.33], tempo: 760, mood: "🌸" },
+    { id: 7, title: "深夜的台灯", artist: "Browser Synth", duration: "03:45", synth: true, scale: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00], tempo: 540, mood: "🌙" }
   ],
 
   /* 歌词栏（滚动展示） */

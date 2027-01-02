@@ -231,19 +231,27 @@
     setInterval(spawn, 5500);
   }
 
-  /* ---------------- 音乐：Web Audio 合成氛围曲 ---------------- */
+  /* ---------------- 音乐：真实曲目（Audio）+ Web Audio 合成氛围曲 ---------------- */
   const music = (function () {
-    let ctx = null;
-    let timer = null;
-    let progressTimer = null;
+    let ctx = null;            // Web Audio 上下文（合成曲用）
+    let timer = null;          // 合成曲音符定时器
+    let progressTimer = null;  // 合成曲进度定时器
+    let audio = null;          // 真实曲目的 <audio>
     let index = store.get("track", 0);
+    if (!(index >= 0 && index < DATA.tracks.length)) index = 0;
     let playing = false;
     let elapsed = 0;
     let step = 0;
     const listeners = [];
 
     function notify() { listeners.forEach((fn) => fn(state())); }
-    function state() { return { index, track: DATA.tracks[index], playing, elapsed }; }
+    function cur() { return DATA.tracks[index]; }
+    function state() {
+      const t = cur();
+      let total = parseDuration(t.duration);
+      if (!t.synth && audio && isFinite(audio.duration) && audio.duration > 0) total = audio.duration;
+      return { index, track: t, playing, elapsed, total };
+    }
 
     function playNote(freq, when, dur, vol = 0.075) {
       const osc = ctx.createOscillator();
@@ -261,9 +269,9 @@
       osc.stop(when + dur + 0.05);
     }
 
-    function tick() {
+    function synthTick() {
       if (!ctx) return;
-      const t = DATA.tracks[index];
+      const t = cur();
       const now = ctx.currentTime;
       const scale = t.scale;
       const pattern = [0, 2, 4, 3, 5, 3, 2, 1, 0, 3, 4, 2];
@@ -273,54 +281,101 @@
       step++;
     }
 
-    function startAudio() {
+    function ensureAudio() {
+      if (!audio) {
+        audio = new Audio();
+        audio.preload = "none";
+        audio.addEventListener("timeupdate", () => {
+          if (!playing || cur().synth) return;
+          elapsed = audio.currentTime || 0;
+          notify();
+        });
+        audio.addEventListener("loadedmetadata", () => { if (!cur().synth) notify(); });
+        audio.addEventListener("ended", () => { if (!cur().synth) select(index + 1, true); });
+        audio.addEventListener("error", () => {
+          if (cur().synth || !playing) return;
+          playing = false;
+          elapsed = 0;
+          toast("这首音频没加载出来，换一首试试～");
+          notify();
+        });
+      }
+      return audio;
+    }
+
+    function startSynth() {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) { toast("当前浏览器不支持 Web Audio"); return false; }
+      if (!AC) { toast("当前浏览器不支持 Web Audio，换一首真实曲目试试～"); return false; }
       if (!ctx) ctx = new AC();
       if (ctx.state === "suspended") ctx.resume();
       clearInterval(timer);
-      tick();
-      timer = setInterval(tick, DATA.tracks[index].tempo);
+      synthTick();
+      timer = setInterval(synthTick, cur().tempo || 600);
+      const total = parseDuration(cur().duration);
+      clearInterval(progressTimer);
+      progressTimer = setInterval(() => {
+        elapsed = (elapsed + 1) % total;
+        notify();
+      }, 1000);
       return true;
     }
 
-    function startProgress() {
-      clearInterval(progressTimer);
-      progressTimer = setInterval(() => {
-        const sec = parseDuration(DATA.tracks[index].duration);
-        elapsed = (elapsed + 1) % sec;
+    function play() {
+      const t = cur();
+      if (t.synth) {
+        if (!startSynth()) return;
+        playing = true;
         notify();
-      }, 1000);
+        return;
+      }
+      const a = ensureAudio();
+      if (a.dataset.track !== String(index)) {
+        a.src = t.src;
+        a.dataset.track = String(index);
+      }
+      playing = true;
+      const p = a.play();
+      if (p && p.catch) p.catch(() => { /* 被浏览器拦截或加载失败时，error 事件会兜底 */ });
+      notify();
     }
 
-    function toggle() {
-      if (playing) {
-        playing = false;
-        clearInterval(timer);
-        clearInterval(progressTimer);
-        if (ctx && ctx.state === "running") ctx.suspend();
-      } else {
-        if (!startAudio()) return;
-        playing = true;
-        startProgress();
+    function pause() {
+      playing = false;
+      if (cur().synth) {
+        clearInterval(timer); timer = null;
+        clearInterval(progressTimer); progressTimer = null;
+        if (ctx && ctx.state === "running") { try { ctx.suspend(); } catch (e) { /* ignore */ } }
+      } else if (audio) {
+        audio.pause();
       }
       notify();
     }
 
-    function select(i) {
+    function toggle() { if (playing) pause(); else play(); }
+
+    function select(i, autoplay) {
+      const wantPlay = autoplay === undefined ? playing : !!autoplay;
+      // 先停掉当前声源
+      clearInterval(timer); timer = null;
+      clearInterval(progressTimer); progressTimer = null;
+      if (ctx && ctx.state === "running") { try { ctx.suspend(); } catch (e) { /* ignore */ } }
+      if (audio) audio.pause();
       index = (i + DATA.tracks.length) % DATA.tracks.length;
       store.set("track", index);
-      elapsed = 0; step = 0;
-      if (playing) {
-        clearInterval(timer);
-        tick();
-        timer = setInterval(tick, DATA.tracks[index].tempo);
+      elapsed = 0; step = 0; playing = false;
+      if (!cur().synth) {
+        const a = ensureAudio();
+        a.src = cur().src;
+        a.dataset.track = String(index);
       }
-      notify();
+      if (wantPlay) play(); else notify();
     }
 
     return {
-      state, toggle, next: () => select(index + 1), prev: () => select(index - 1), select,
+      state, toggle,
+      next: () => select(index + 1, playing),
+      prev: () => select(index - 1, playing),
+      select,
       onUpdate(fn) { listeners.push(fn); fn(state()); }
     };
   })();
