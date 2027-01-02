@@ -9,6 +9,18 @@
     const mount = document.getElementById("pet-cartoon");
     if (!mount) return;
 
+    // 桌宠关键样式随脚本注入：即使浏览器缓存了旧版 style.css，也能正常显示
+    if (!document.getElementById("df-pet-style")) {
+      const st = document.createElement("style");
+      st.id = "df-pet-style";
+      st.textContent =
+        "#pet-cartoon{position:relative;width:100%;height:100%;overflow:visible;}" +
+        ".df-sprite{position:absolute;left:0;top:0;width:100%;height:100%;background-repeat:no-repeat;background-size:500% 600%;background-position:0 0;pointer-events:none;filter:drop-shadow(0 4px 7px rgba(47,86,180,.22));}" +
+        ".pet-body{width:126px;height:128px;background:transparent;border:none;box-shadow:none;}" +
+        "@media (max-width:640px){.pet-body{width:104px;height:106px;}}";
+      document.head.appendChild(st);
+    }
+
     const COLS = 5;
     const ROWS = 6;
     const FRAMES = 30;
