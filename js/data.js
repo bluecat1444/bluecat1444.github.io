@@ -17,6 +17,19 @@ window.BLOG_DATA = {
     qq: "1444324563",
     wechat: "blue_cat1234",
     icpText: "纯静态 · GitHub Pages 托管",
+    /* 留言板：Giscus（GitHub Discussions 托管，零服务器） */
+    giscus: {
+      repo: "bluecat1444/bluecat1444.github.io",
+      repoId: "R_kgDOWqViRw",
+      category: "Announcements",
+      categoryId: "DIC_kwDOWqViR84DO_42",
+      term: "留言板"
+    },
+    /* 访问计数：Abacus 免费计数接口（无需注册，失败时自动降级为本地计数） */
+    visits: {
+      counterBase: "https://abacus.jasoncameron.dev",
+      namespace: "bluecat1444-blog"
+    },
     defaultCover: "assets/cover-1.svg",
     friendApplyTemplate: "名称：小猪配嘴 の 宝藏之地\n简介：在代码、咖啡与奇思妙想之间打转\n链接：https://bluecat1444.github.io\n头像：https://bluecat1444.github.io/assets/avatar.svg"
   },
@@ -29,7 +42,8 @@ window.BLOG_DATA = {
     { name: "音乐", href: "music.html" },
     { name: "说说", href: "moments.html" },
     { name: "友链", href: "friends.html" },
-    { name: "关于", href: "about.html" }
+    { name: "关于", href: "about.html" },
+    { name: "留言板", href: "guestbook.html" }
   ],
 
   /* 壁纸分组：与参考站一样支持“主题切换”切换不同壁纸组 */

@@ -1145,3 +1145,43 @@ html.dark .search-input { background: rgba(255, 255, 255, .07); }
   .back-top { right: 40px; bottom: 126px; }
   .grid-12 { gap: 16px; }
 }
+
+/* ---------- 页脚：运行时间与访问统计 ---------- */
+.footer-live {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: 6px 10px; margin-bottom: 14px;
+  font-size: 12px; color: var(--text-soft);
+}
+.footer-live b { color: var(--accent); font-weight: 800; font-variant-numeric: tabular-nums; }
+.footer-live-sep { opacity: .45; }
+
+/* ---------- 留言板 · 访客留痕 ---------- */
+.visit-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px; margin-bottom: 22px;
+}
+.visit-card { padding: 22px 24px; }
+.uptime-big {
+  font-size: clamp(20px, 2.4vw, 28px); font-weight: 900; letter-spacing: -.02em;
+  color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.35;
+  margin: 4px 0 6px;
+}
+.uptime-sub { font-size: 12px; margin: 0; }
+.visit-stat-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 8px 0; font-size: 13px; color: var(--text-soft);
+  border-bottom: 1px dashed var(--glass-border);
+}
+.visit-stat-row:last-child { border-bottom: none; }
+.visit-stat-row b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+.visit-stat-row b span { color: var(--accent); }
+.guestbook-card { padding: 24px 26px; }
+.gb-hint { font-size: 12.5px; margin: 4px 0 18px; line-height: 1.8; }
+.giscus-box { min-height: 180px; }
+.giscus, .giscus-frame { width: 100%; }
+
+@media (max-width: 980px) {
+  .visit-grid { grid-template-columns: 1fr; }
+  .visit-card { padding: 18px 20px; }
+  .guestbook-card { padding: 20px; }
+}

@@ -162,6 +162,13 @@
     const footer = document.createElement("footer");
     footer.className = "site-footer";
     footer.innerHTML = `
+      <div class="footer-live">
+        <span>⏱ 小站已运行 <b data-uptime>—</b></span>
+        <span class="footer-live-sep">·</span>
+        <span>👣 累计访问 <b data-visit-total>—</b> 次</span>
+        <span class="footer-live-sep">·</span>
+        <span>🌤 今日来访 <b data-visit-today>—</b> 次</span>
+      </div>
       <div class="badges">
         <span class="badge">✨ 纯静态 HTML/CSS/JS</span>
         <span class="badge">🪟 Glassmorphism</span>
@@ -531,8 +538,120 @@
     });
   }
 
+  /* ---------------- 小站运行时间 ----------------
+   * 从建站日期（北京时间 00:00）开始实时计时，所有带 data-uptime / data-uptime-days 的元素每秒刷新一次
+   */
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const uptimeStart = (() => {
+    const t = Date.parse((CFG.buildDate || "2027-01-01") + "T00:00:00+08:00");
+    return isNaN(t) ? Date.now() : t;
+  })();
+  function uptimeInfo() {
+    let s = Math.max(0, Math.floor((Date.now() - uptimeStart) / 1000));
+    const d = Math.floor(s / 86400); s %= 86400;
+    const h = Math.floor(s / 3600); s %= 3600;
+    const m = Math.floor(s / 60);
+    return { d, h, m, s: s % 60 };
+  }
+  function uptimeText() {
+    const u = uptimeInfo();
+    return `${u.d} 天 ${pad2(u.h)} 时 ${pad2(u.m)} 分 ${pad2(u.s)} 秒`;
+  }
+  function refreshUptime() {
+    $$("[data-uptime]").forEach((el) => { el.textContent = uptimeText(); });
+    $$("[data-uptime-days]").forEach((el) => { el.textContent = uptimeInfo().d + " 天"; });
+  }
+  function startUptime() {
+    refreshUptime();
+    setInterval(refreshUptime, 1000);
+  }
+
+  /* ---------------- 访客留痕 ----------------
+   * · 全局：Abacus 免费计数（总访问 + 今日访问，按北京时间分日），同一浏览器 30 分钟内只计一次
+   * · 本机：localStorage 记录初次来访、上次来访与本机来访次数（按会话计）
+   */
+  const visits = (function () {
+    const V = CFG.visits || {};
+    const base = String(V.counterBase || "https://abacus.jasoncameron.dev").replace(/\/$/, "");
+    const ns = V.namespace || "bluecat1444-blog";
+    const state = { total: null, today: null, mine: null, first: null, last: 0, ready: false };
+    let started = false;
+
+    const dayKey = () => new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, "");
+    const fmtTime = (ts) => {
+      const d = new Date(ts);
+      return `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    };
+    async function fetchKey(kind, key) {
+      const res = await fetch(`${base}/${kind}/${encodeURIComponent(ns)}/${encodeURIComponent(key)}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("http " + res.status);
+      const data = await res.json();
+      return typeof data.value === "number" ? data.value : 0;
+    }
+
+    function render() {
+      $$("[data-visit-total]").forEach((el) => { el.textContent = state.total == null ? "—" : state.total; });
+      $$("[data-visit-today]").forEach((el) => { el.textContent = state.today == null ? "—" : state.today; });
+      $$("[data-visit-mine]").forEach((el) => { el.textContent = state.mine == null ? "—" : state.mine; });
+      $$("[data-visit-first]").forEach((el) => { el.textContent = state.first ? fmtTime(state.first) : "—"; });
+      $$("[data-visit-last]").forEach((el) => { el.textContent = state.last ? fmtTime(state.last) : "初次到访"; });
+    }
+
+    async function run() {
+      if (started) return;
+      started = true;
+      let seen = null;
+      try { seen = sessionStorage.getItem("xhblog_seen"); } catch (e) { /* ignore */ }
+
+      let fresh = false;
+      if (seen) {
+        const foot = store.get("foot", null) || {};
+        state.mine = foot.count || 1;
+        state.first = foot.first || Date.now();
+        state.last = 0;
+        // 同一会话内直接复用已取到的数字，避免翻页时反复请求接口
+        let cached = null;
+        try { cached = JSON.parse(sessionStorage.getItem("xhblog_visit_cache") || "null"); } catch (e) { /* ignore */ }
+        if (cached && typeof cached.total === "number") {
+          state.total = cached.total;
+          state.today = cached.today;
+          state.ready = true;
+          render();
+          return;
+        }
+      } else {
+        const t = Date.now();
+        const foot = store.get("foot", null);
+        state.first = foot && foot.first ? foot.first : t;
+        state.last = foot && foot.last ? foot.last : 0;
+        state.mine = foot && foot.count ? foot.count + 1 : 1;
+        store.set("foot", { first: state.first, last: t, count: state.mine });
+        try { sessionStorage.setItem("xhblog_seen", "1"); } catch (e) { /* ignore */ }
+        fresh = true;
+      }
+      render();
+
+      const now = Date.now();
+      const lastHit = store.get("lastHit", 0);
+      const countNow = fresh && (now - lastHit > 30 * 60 * 1000);
+      if (countNow) store.set("lastHit", now);
+      try {
+        const totalP = fetchKey(countNow ? "hit" : "get", "visits");
+        const todayP = fetchKey(countNow ? "hit" : "get", "day-" + dayKey());
+        const [total, today] = await Promise.all([totalP, todayP]);
+        state.total = total;
+        state.today = today;
+        try { sessionStorage.setItem("xhblog_visit_cache", JSON.stringify({ total, today })); } catch (e) { /* ignore */ }
+      } catch (e) { /* 接口不可用时保持 "—"，本机足迹照常工作 */ }
+      state.ready = true;
+      render();
+    }
+
+    return { run, render, state };
+  })();
+
   /* ---------------- 对外 UI 工具 ---------------- */
-  window.BLOG_UI = { toast, copyText, closeModals, music, store, esc, $, applyTheme, petSay: () => {} };
+  window.BLOG_UI = { toast, copyText, closeModals, music, store, esc, $, applyTheme, petSay: () => {}, visits, uptimeText };
 
   document.addEventListener("DOMContentLoaded", () => {
     buildShell();
@@ -540,5 +659,7 @@
     bindEvents();
     startDanmaku();
     if (typeof window.renderBlogPage === "function") window.renderBlogPage();
+    startUptime();
+    visits.run();
   });
 })();

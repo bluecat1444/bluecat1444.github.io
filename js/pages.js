@@ -96,6 +96,7 @@
         <div class="dashboard-row"><span>壁纸分组</span><b>${D.wallpapers.length} 组</b></div>
         <div class="dashboard-row"><span>托管方式</span><b>GitHub Pages</b></div>
         <div class="dashboard-row"><span>建站日期</span><b>${esc(D.config.buildDate)}</b></div>
+        <div class="dashboard-row"><span>小站已运行</span><b data-uptime-days>—</b></div>
       </div>
     </div>`;
   }
@@ -108,6 +109,7 @@
         <a class="theme-chip" href="archive.html"><span class="emoji">🗂️</span>时光归档</a>
         <a class="theme-chip" href="photowall.html"><span class="emoji">🖼️</span>照片墙</a>
         <a class="theme-chip" href="friends.html"><span class="emoji">🔗</span>交换友链</a>
+        <a class="theme-chip" href="guestbook.html"><span class="emoji">✍️</span>留言板</a>
       </div>
       <p class="page-sub" style="margin-top:14px;font-size:12px">提示：右下角的大肥鱼可以拖动，点一下会害羞、嘿嘿、好耶、好困或委屈~</p>
     </div>`;
@@ -534,7 +536,88 @@
     bindShared();
   }
 
-  const PAGES = { home, posts, post: postDetail, archive, photowall, music: musicPage, moments, friends, about };
+  /* ---------------- 留言板 · 访客留痕 ---------------- */
+  function deviceLabel() {
+    const ua = navigator.userAgent || "";
+    const os = /Windows/i.test(ua) ? "Windows" : /Android/i.test(ua) ? "Android" : /iPhone|iPad|iPod/i.test(ua) ? "iOS" : /Mac OS X/i.test(ua) ? "macOS" : /Linux/i.test(ua) ? "Linux" : "未知系统";
+    const br = /Edg\//i.test(ua) ? "Edge" : /MicroMessenger/i.test(ua) ? "微信" : /QQ\//i.test(ua) ? "QQ" : /Chrome\//i.test(ua) ? "Chrome" : /Firefox\//i.test(ua) ? "Firefox" : /Safari\//i.test(ua) ? "Safari" : "浏览器";
+    return `${os} · ${br}`;
+  }
+
+  function mountGiscus() {
+    const box = document.querySelector("[data-giscus]");
+    if (!box) return;
+    const g = D.config.giscus || {};
+    if (!g.repo || !g.repoId) {
+      box.innerHTML = '<p class="page-sub">留言板还没配置 Giscus，请在 js/data.js 里补全 config.giscus。</p>';
+      return;
+    }
+    const dark = () => document.documentElement.classList.contains("dark");
+    const s = document.createElement("script");
+    s.src = "https://giscus.app/client.js";
+    s.async = true;
+    s.crossOrigin = "anonymous";
+    const attrs = {
+      "data-repo": g.repo,
+      "data-repo-id": g.repoId,
+      "data-category": g.category,
+      "data-category-id": g.categoryId,
+      "data-mapping": "specific",
+      "data-term": g.term || "留言板",
+      "data-strict": "1",
+      "data-reactions-enabled": "1",
+      "data-emit-metadata": "0",
+      "data-input-position": "top",
+      "data-theme": dark() ? "dark" : "light",
+      "data-lang": "zh-CN",
+      "data-loading": "lazy"
+    };
+    Object.keys(attrs).forEach((k) => s.setAttribute(k, attrs[k]));
+    box.appendChild(s);
+    window.addEventListener("blog:themechanged", () => {
+      const f = document.querySelector(".giscus iframe");
+      if (f && f.contentWindow) {
+        f.contentWindow.postMessage({ giscus: { setConfig: { theme: dark() ? "dark" : "light" } } }, "https://giscus.app");
+      }
+    });
+  }
+
+  function guestbook() {
+    const c = D.config;
+    root().innerHTML = `
+      <div class="page-title-row">
+        <div><span class="en">Guestbook</span><h1 class="page-title">留言板</h1><p class="page-sub">留个爪印再走呀，大肥鱼会记住每一位来过的朋友。</p></div>
+      </div>
+      <div class="visit-grid">
+        <div class="glass visit-card">
+          <div class="card-heading"><span>⏱ 小站已运行</span><span class="dot"></span></div>
+          <div class="uptime-big" data-uptime>—</div>
+          <p class="page-sub uptime-sub">从 ${esc(c.buildDate)} 上线至今，每分每秒都在营业。</p>
+        </div>
+        <div class="glass visit-card">
+          <div class="card-heading"><span>👣 访问统计</span><span class="dot"></span></div>
+          <div class="visit-stat-row"><span>累计访问</span><b><span data-visit-total>—</span> 次</b></div>
+          <div class="visit-stat-row"><span>今日来访</span><b><span data-visit-today>—</span> 次</b></div>
+          <div class="visit-stat-row"><span>你的足迹</span><b>第 <span data-visit-mine>—</span> 次来访</b></div>
+        </div>
+        <div class="glass visit-card">
+          <div class="card-heading"><span>🐾 本机留痕</span><span class="dot"></span></div>
+          <div class="visit-stat-row"><span>初次来访</span><b data-visit-first>—</b></div>
+          <div class="visit-stat-row"><span>上次来访</span><b data-visit-last>—</b></div>
+          <div class="visit-stat-row"><span>当前设备</span><b>${deviceLabel()}</b></div>
+        </div>
+      </div>
+      <div class="glass guestbook-card">
+        <div class="card-heading"><span>✍️ 留言 · 访客留痕墙</span><span class="dot"></span></div>
+        <p class="page-sub gb-hint">留言保存在站长的 GitHub Discussions 里，会长期保留。登录 GitHub 账号即可发言，每条留言都会带着头像、昵称和时间留在下面，成为你的专属足迹。</p>
+        <div class="giscus-box"><div class="giscus" data-giscus></div></div>
+      </div>`;
+    mountGiscus();
+    bindShared();
+    if (window.BLOG_UI && window.BLOG_UI.visits) window.BLOG_UI.visits.render();
+  }
+
+  const PAGES = { home, posts, post: postDetail, archive, photowall, music: musicPage, moments, friends, about, guestbook };
 
   window.renderBlogPage = function () {
     const page = document.body.dataset.page || "home";
